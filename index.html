@@ -92,32 +92,206 @@ kbd{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--lin
 .panel.hidden{display:none}
 #toast{position:fixed;left:50%;top:62px;transform:translateX(-50%);background:#20242e;color:#fff;padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
 #toast.on{opacity:1}
+/* ===== Giao diện mô phỏng app (theo video) ===== */
+:root{ --tb:#ffffff; --tbline:#d9dce3; --tbtext:#222; --blue:#3d7fb8; --card:#ffffff; --cardtext:#222; }
+body.dark{ --tb:#2b2f37; --tbline:#3b404b; --tbtext:#e6e8ee; --card:#262a32; --cardtext:#e6e8ee; }
+body{display:block}
+main{position:absolute;inset:0}
+header#topbar{position:absolute;top:0;left:0;right:0;height:46px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 6px;background:none;border:0;z-index:15;pointer-events:none}
+#topbar>div{display:flex;align-items:center;gap:6px}
+#topbar .tb-right{justify-content:flex-end}
+#topbar .tb-box,#topbar .tb-ico,#topbar .btn-blue,#topbar .seg2{pointer-events:auto}
+.tb-box{background:var(--tb);border:1px solid var(--tbline);border-radius:3px;height:30px;display:flex;align-items:center;gap:8px;padding:0 8px;font-size:12px;color:var(--tbtext);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tb-floor{width:142px}
+.tb-floor .cv{margin-left:auto;opacity:.6}
+.tb-order{width:150px;cursor:pointer;line-height:1.1}
+.tb-order .ordno{font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:118px}
+.tb-order .ordunit{font-size:9px;opacity:.7}
+.tb-ico{width:30px;height:30px;background:var(--tb);border:1px solid var(--tbline);border-radius:3px;display:grid;place-items:center;cursor:pointer;color:var(--tbtext);padding:0}
+.tb-ico svg{width:15px;height:15px}
+.tb-ico.wide{width:46px;display:flex;justify-content:center;gap:4px}
+.seg2{display:flex;background:var(--tb);border:1px solid var(--tbline);border-radius:3px;padding:3px;gap:2px}
+.seg2 button{border:0;background:none;padding:4px 9px;font-size:11px;font-weight:600;color:var(--tbtext);border-radius:2px;cursor:pointer}
+.seg2 button.on{background:var(--blue);color:#fff}
+.btn-blue{background:var(--blue);color:#fff;border:0;border-radius:3px;height:30px;padding:0 12px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px}
+.btn-blue.save{width:92px;justify-content:center}
+.tb-counters{gap:14px}
+.cnt{display:flex;gap:4px;align-items:center;font-size:12px}
+.cnt i{font-style:normal}
+.cnt.warn i{color:#e0a000}
+.cnt.err i,.cnt.err{color:#e5484d}
+.cnt.ok i{color:#2fa65a}
+body.tab-rb .plan-only,body.tab-plan .rb-only{display:none!important}
+.dropmenu{top:42px}
+#menuExport{right:6px;min-width:180px}
+#menuExport button{padding:7px 14px;font-size:12px;color:var(--tbtext)}
+#menuPractice{position:fixed;left:6px;right:auto!important;top:auto;bottom:40px;min-width:270px}
+
+/* cột camera */
+.camlist{width:148px;flex:none;background:#3d4045;overflow:auto;padding:46px 2px 4px}
+.camlist.hidden{display:none}
+.camThumb{position:relative;margin:0 0 4px;border:2px solid transparent;cursor:pointer;height:78px;background:#222 center/cover no-repeat}
+.camThumb.on{border-color:#fff}
+.camThumb .nm{position:absolute;left:0;right:0;bottom:0;padding:2px 4px;font-size:12px;color:#fff;text-shadow:0 1px 2px #000;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+.camThumb .nm.ok{background:rgba(34,160,80,.88);text-shadow:none}
+.camThumb .nm.bad{background:rgba(214,60,64,.88);text-shadow:none}
+.camtab{position:absolute;left:0;top:78px;width:14px;height:58px;background:#55595f;color:#e0e0e0;font-size:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;z-index:4;border-radius:0 2px 2px 0}
+.camtab span{writing-mode:vertical-rl;transform:rotate(180deg)}
+/* điều khiển trên ảnh */
+.pitchbar{position:absolute;left:6px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;background:var(--tb);border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.25);z-index:4}
+.pitchbar button{width:28px;height:26px;border:0;background:none;cursor:pointer;color:var(--tbtext);font-size:13px}
+.rbpanel{position:absolute;right:8px;top:42px;width:172px;display:flex;flex-direction:column;gap:6px;z-index:5}
+.card{background:var(--card);color:var(--cardtext);border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.3);padding:10px;font-size:10.5px}
+.card .ttl{font-size:14px;font-weight:600;margin-bottom:8px}
+.card .sub{color:#888;font-size:10px;margin:6px 0 4px}
+.card .hrow{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px;align-items:center;font-size:11px}
+.card .hrow a,.card a.lnk{color:var(--blue);text-decoration:underline;cursor:pointer}
+.mini{position:relative;height:150px;border:1px solid #ddd;margin-top:6px;background:#fff}
+.mini canvas{width:100%;height:100%;display:block}
+.minibtns{position:absolute;right:2px;top:2px;display:flex;flex-direction:column;background:#fff;border:1px solid #ddd}
+.minibtns button{width:16px;height:16px;border:0;background:none;font-size:11px;line-height:1;cursor:pointer;color:#222;padding:0}
+.errbox{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);background:#f2b8b8;color:#3a1c1c;font-size:9.5px;line-height:1.35;padding:8px 10px;text-align:center}
+.hrow2{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.tgl{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600}
+.tgl input{display:none}
+.tgl span{width:24px;height:12px;border-radius:7px;background:#ccc;position:relative;transition:.15s}
+.tgl span::after{content:"";position:absolute;left:1px;top:1px;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 1px rgba(0,0,0,.5);transition:.15s}
+.tgl input:checked+span{background:var(--blue)}
+.tgl input:checked+span::after{left:13px}
+.bc{display:flex;gap:6px}
+.bc input{width:50%;accent-color:var(--blue)}
+.btn2{display:flex;gap:4px;margin-top:8px}
+.btn2 button{flex:1;height:26px;background:var(--card);color:var(--cardtext);border:1px solid #ccc;border-radius:2px;font-size:11px;cursor:pointer}
+.btn2 button.red{color:#d0453f}
+.btn2 button:disabled{opacity:.45;cursor:default}
+.seg3{display:flex;border:1px solid #ccc;border-radius:2px;margin-bottom:8px}
+.seg3 button{flex:1;border:0;background:none;padding:5px 0;font-size:11px;cursor:pointer;color:var(--cardtext)}
+.seg3 button.on{background:#5b5f86;color:#fff}
+.dd{border:1px solid #ccc;height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;cursor:pointer;font-size:11px}
+.ddlist{border:1px solid #ccc;border-top:0}
+.ddit{display:flex;gap:8px;align-items:center;padding:6px 8px;cursor:pointer;font-size:11px}
+.ddit:hover{background:rgba(61,127,184,.12)}
+.dico{display:inline-block;width:9px;height:14px;border:2px solid var(--blue);background:linear-gradient(90deg,var(--blue) 55%,#fff 55%);border-radius:1px;flex:none}
+.dico.big{width:16px;height:24px}
+.dico.dbl{background:linear-gradient(90deg,var(--blue) 30%,#fff 30% 70%,var(--blue) 70%)}
+.swing{display:grid;grid-template-columns:1fr;justify-items:center;gap:2px;margin:8px 0}
+.swing .mid{display:flex;align-items:center;gap:10px}
+.swing button{border:0;background:none;color:#aaa;font-size:10.5px;cursor:pointer;line-height:1.2}
+.swing button.on{color:var(--blue);font-weight:600}
+select.dest{width:100%;height:26px;border:1px solid #ccc;background:var(--card);color:var(--cardtext);font-size:11px;margin:6px 0}
+.icorow{display:flex;justify-content:space-around;margin:6px 0}
+.icorow button{border:0;background:none;color:#bbb;font-size:10px;cursor:pointer;line-height:1.3}
+.icorow button.on{color:var(--blue);font-weight:600}
+.dellink{display:block;text-align:center;text-decoration:underline;cursor:pointer;margin-top:6px;font-size:11px}
+.card.wrow{display:flex;justify-content:space-between;align-items:center}
+.card.wrow b{font-size:14px;font-weight:600}
+.trash{border:0;background:none;cursor:pointer;font-size:14px;color:var(--cardtext)}
+.cornrow{display:flex;justify-content:space-between;align-items:center;color:#888}
+.taskbar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:4px;z-index:4}
+.tasks{background:#2d2f33;color:#fff;width:174px;height:28px;display:grid;place-items:center;font-size:11px;font-weight:600;border-radius:2px}
+.roomnav{background:var(--tb);color:var(--tbtext);width:174px;height:28px;display:flex;align-items:center;justify-content:space-between;font-size:11px;border-radius:2px}
+.roomnav button{border:0;background:none;width:24px;height:28px;cursor:pointer;color:var(--tbtext);font-size:14px}
+.helpbtn{position:absolute;left:6px;bottom:8px;width:26px;height:26px;background:var(--tb);color:var(--tbtext);border:1px solid var(--tbline);border-radius:3px;font-weight:700;cursor:pointer;z-index:6}
+#magBox{right:4px;bottom:8px;width:170px;height:170px;border:1px solid rgba(255,255,255,.35);border-radius:0;box-shadow:none}
+#magBox::before{top:42%;bottom:42%;background:#e33}
+#magBox::after{left:42%;right:42%;background:#e33}
+.lbl{font:500 9.5px/1 system-ui;background:#fff;color:#222;border:1px solid #9aa3ad;border-radius:1px;padding:3px 4px}
+.lbl.op{display:flex;gap:4px;align-items:center;padding:3px 5px;background:#fff}
+.lbl.ruler{background:#ffd23f;border-color:#b38f00}
+#viewPlan .tool2{top:56px}
+/* ===== Tab 2D (theo video) ===== */
+#planStage{background:#fff}
+.lstrip{position:absolute;left:0;top:0;bottom:0;width:36px;background:#3d4045;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:50px;z-index:5}
+.lstrip button{width:30px;height:30px;border:0;background:none;color:#fff;cursor:pointer;border-radius:3px;display:grid;place-items:center}
+.lstrip button svg{width:20px;height:20px}
+.lstrip button.on{background:#5a5e65}
+#viewPlan .tb-left{margin-left:0}
+.dpanel{position:absolute;left:46px;top:46px;width:194px;z-index:6}
+.dpanel.hidden{display:none}
+.dcard{background:#4a4e55;color:#fff;border-radius:3px;padding:8px 10px 10px;box-shadow:0 2px 8px rgba(0,0,0,.25);font-size:10px}
+.dttl{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;margin-bottom:6px}
+.dttl .grow{flex:1}
+.dlab{font-size:9.5px;color:#d7dae0;margin:8px 0 4px}
+.dinp{width:100%;height:26px;border:0;border-radius:2px;padding:0 8px;font-size:11px;color:#222;background:#fff}
+.dseg{display:inline-flex;background:#fff;border-radius:2px;overflow:hidden}
+.dseg button{border:0;background:#fff;color:#222;font-size:10.5px;padding:5px 7px;cursor:pointer}
+.dseg button.on{background:#d3d6dc}
+.dbtn{width:100%;height:28px;margin-top:10px;border:0;border-radius:2px;background:#fff;color:#222;font-size:11px;cursor:pointer}
+.dcam{margin-top:8px;border:1px solid #6b7078;border-radius:2px;padding:6px 8px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.dcam .nm{cursor:pointer}
+.dcam .act{display:flex;gap:8px}
+.dcam .act b{cursor:pointer}
+.dunit{display:flex;background:#8c9097;border-radius:2px;height:28px;align-items:center;overflow:hidden}
+.dunit input{flex:1;min-width:0;width:100%;background:none;border:0;color:#f2f2f2;padding:0 8px;font-size:12px;height:100%}
+.dunit input:not(:disabled){background:#fff;color:#222}
+.dunit span{padding:0 8px;color:#eee;font-size:10px;border-left:1px solid #a0a4aa;height:100%;display:grid;place-items:center}
+.d2col{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dswing{display:grid;justify-items:center;gap:2px;margin:8px 0}
+.dswing .mid{display:flex;gap:10px;align-items:center}
+.dswing button{border:0;background:none;color:#b8bcc3;font-size:10.5px;cursor:pointer}
+.dswing button.on{color:#8fc3ff;font-weight:600}
+.palette{position:absolute;left:36px;top:46px;width:172px;background:#4a4e55;color:#fff;padding:8px;z-index:7;display:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.palette.on{display:block}
+.palette .pttl{font-size:13px;margin-bottom:8px}
+.palette .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.palette .pit{background:#fff;color:#333;border-radius:2px;height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9.5px;cursor:pointer;gap:4px}
+.palette .pit:hover{outline:2px solid #3d7fb8}
+.pview{position:absolute;right:10px;top:46px;width:34%;min-width:320px;max-width:660px;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.28);z-index:5}
+.pview.hidden{display:none}
+.pvbar{display:flex;align-items:center;gap:8px;padding:3px 6px;height:30px;color:#444}
+.pvbar .grow{flex:1}
+.pvbar .seg2{padding:2px;box-shadow:none}
+.pvbar .seg2 button{padding:3px 8px}
+.pvbar .pop{cursor:pointer;font-size:13px}
+.pvbody{aspect-ratio:1.6;position:relative;background:#222}
+.pvbody canvas{width:100%;height:100%;display:block;cursor:grab}
+.pvbody .empty{position:absolute;inset:0;display:grid;place-items:center;color:#999;font-size:12px;background:#fff;text-align:center;padding:20px}
+.toolbar2{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;background:#fff;border:1px solid #d6d9de;border-radius:2px;z-index:5;padding:2px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.toolbar2 button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:56px;height:46px;font-size:8.5px;color:#333;cursor:pointer;border-radius:2px;white-space:nowrap}
+.toolbar2 button svg{width:17px;height:17px}
+.toolbar2 button.on{background:#e4e9f0;color:#3d7fb8}
+.toolbar2 .tsep{width:1px;background:#ddd;margin:6px 4px}
+.toolbar2 .tcol{width:24px;color:#777}
+.toolbar2.collapsed button:not(.tcol),.toolbar2.collapsed .tsep{display:none}
+#helpBtn2{left:42px}
+body.dark #planStage{background:#1b1d22}
 </style>
 </head>
-<body>
-<header>
-  <div id="order" title="Click để bật/tắt Dark Mode">#ORD-240581</div>
-  <div class="tabs">
-    <button data-tab="rb" class="on">Roombox</button>
-    <button data-tab="plan">2D</button>
+<body class="tab-rb">
+<header id="topbar">
+  <div class="tb-left">
+    <div class="tb-box tb-floor"><span>⇅</span><span>1st floor</span><span class="cv plan-only">⌄</span></div>
+    <button class="tb-ico" id="btnLayers" title="Layers"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 1 8l11 6 11-6-11-6zm0 13L3.2 10.2 1 11.4 12 17.4l11-6-2.2-1.2L12 15zm0 4L3.2 14.2 1 15.4l11 6 11-6-2.2-1.2L12 19z"/></svg></button>
+    <div class="tb-box tb-order" id="order" title="Click vào mã đơn hàng để bật/tắt Dark Mode"><span>⚙</span><div><div class="ordno">1005649 IV - 1 04 02 IV test</div><div class="ordunit" id="ordUnit">m</div></div></div>
+    <button class="tb-ico" id="btnKeys" title="Phím tắt"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 6h20v12H2V6zm2 2v2h2V8H4zm3 0v2h2V8H7zm3 0v2h2V8h-2zm3 0v2h2V8h-2zm3 0v2h2V8h-2zm3 0v2h1V8h-1zM4 11v2h2v-2H4zm3 0v2h2v-2H7zm3 0v2h2v-2h-2zm3 0v2h2v-2h-2zm3 0v2h4v-2h-4zM6 14v2h12v-2H6z"/></svg></button>
   </div>
-  <div class="spacer"></div>
-  <button class="btn" id="btnPractice" title="Công cụ luyện tập – không có trong app thật">🎓 Luyện tập ▾</button>
-  <button class="btn primary" id="btnExport">Export to 2D ▾</button>
+  <div class="tb-center"><div class="seg2"><button data-tab="rb" class="on">Roombox</button><button data-tab="plan">2D</button></div></div>
+  <div class="tb-right">
+    <div class="rb-only tb-box tb-counters"><span class="cnt" id="cntErr"><i>ⓘ</i>0</span><span class="cnt warn" id="cntWarn"><i>⚠</i>0</span></div>
+    <button class="rb-only btn-blue" id="btnExport">Export to 2D <span>⌄</span></button>
+    <button class="plan-only tb-ico wide" id="btnEye" title="Hiển thị"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0-2a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg><span>⌄</span></button>
+    <button class="plan-only tb-ico" id="btnDownload" title="Tải ảnh mặt bằng"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 3h2v9l3-3 1.4 1.4L12 15.8l-5.4-5.4L8 9l3 3V3zM4 18h16v2H4z"/></svg></button>
+    <div class="plan-only tb-box tb-counters"><span class="cnt ok" id="cntDone"><i>▮</i>0/0</span><span class="cnt" id="cntErr2"><i>ⓘ</i>0</span><span class="cnt" id="cntWarn2"><i>⚠</i>0</span></div>
+    <button class="plan-only btn-blue save" id="btnSavePlan">Save</button>
+  </div>
 </header>
 <div id="menuExport" class="dropmenu">
-  <button data-exp="all">All cameras separately</button>
   <button data-exp="current">Current camera</button>
+  <button data-exp="all">All cameras separately</button>
+  <button data-exp="merge">Run merge tool</button>
+  <button data-exp="locate">Run locate tool</button>
 </div>
-<div id="menuPractice" class="dropmenu" style="right:150px">
+<div id="menuPractice" class="dropmenu">
   <div class="mhead">Chỉ để luyện tập – app thật không có</div>
+  <button id="btnHelp">❔ Hướng dẫn phím tắt &amp; quy trình</button>
+  <button id="btnCheck">✅ Kiểm tra bài</button>
+  <button id="btnUnit">📏 Đơn vị: m</button>
+  <hr>
   <button id="btnZind">🏠 Mở bộ ảnh 360° thật (ZInD)…</button>
   <button id="btnSample">🧪 Dùng căn hộ mẫu 3D</button>
   <button id="btnAddPano">🖼 Thêm ảnh 360° của bạn…</button>
-  <hr>
-  <button id="btnCheck">✅ Kiểm tra bài</button>
-  <button id="btnHelp">❔ Hướng dẫn phím tắt &amp; quy trình</button>
-  <button id="btnUnit">📏 Đơn vị: m</button>
+  <button id="btnAssignImg">🔁 Gán ảnh khác cho camera đang xem…</button>
+  <button id="btnDelCam">🗑 Xoá camera đang xem</button>
   <hr>
   <button id="btnSave">💾 Lưu bài ra file…</button>
   <button id="btnOpen">📂 Mở bài từ file…</button>
@@ -127,33 +301,43 @@ kbd{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--lin
 <main>
   <!-- ============ ROOMBOX ============ -->
   <section class="view on" id="viewRb">
-    <aside class="side" id="camList"></aside>
+    <aside class="camlist" id="camList"></aside>
     <div class="stage" id="rbStage">
       <div id="rbLabels"></div>
-      <div id="mwTools" class="mwTools">
-        <button class="btn small" data-st="start" title="Kéo về đầu tường">⇤</button>
-        <button class="btn small" data-st="end" title="Kéo tới cuối tường">⇥</button>
-        <button class="btn small" data-st="full" title="Phủ kín cả mặt tường">⇔</button>
-        <button class="btn small" data-st="up" title="Cao sát trần">⇡</button>
-        <button class="btn small" data-st="del" title="Xoá">✕</button>
-      </div>
+      <div class="camtab" id="camTab"><span>Tab</span>‹</div>
+      <div class="pitchbar"><button data-pitch="up" title="Nhìn lên">︿</button><button data-pitch="reset" title="Về đường chân trời">○</button><button data-pitch="down" title="Nhìn xuống">﹀</button></div>
+      <div class="rbpanel" id="rbPanel"></div>
+      <div class="taskbar"><div class="tasks" id="tasksBtn">Tasks 0/0</div><div class="roomnav"><button id="prevCam">‹</button><span id="roomNavName"></span><button id="nextCam">›</button></div></div>
+      <button class="helpbtn" id="helpBtn" title="Trợ giúp &amp; công cụ luyện tập">?</button>
       <div id="magBox"></div>
     </div>
-    <aside class="panel" id="rbPanel"></aside>
   </section>
 
   <!-- ============ 2D ============ -->
   <section class="view" id="viewPlan">
     <div class="stage" id="planStage">
       <canvas id="planCanvas"></canvas>
-      <div class="tool2">
-        <button class="btn on" data-t2="select">Select <kbd>V</kbd></button>
-        <button class="btn" data-t2="erase">Erase <kbd>E</kbd></button>
-        <button class="btn" data-t2="sketch">Sketch</button>
-        <select class="btn" id="furnSel"><option value="">Thiết bị…</option></select>
+      <div class="lstrip"><button data-pal="stairs" title="Stairs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h4v-4h4v-4h4V8h4V4"/><path d="M3 20V8l14-6"/></svg></button><button data-pal="bath" title="Bathroom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18v3a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><path d="M6 12V5a2 2 0 0 1 4 0"/><path d="M7 19l-1 2M17 19l1 2"/></svg></button><button data-pal="kitchen" title="Kitchen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v8M4 3v5a2 2 0 0 0 4 0V3M6 11v10"/><path d="M15 21V3c3 2 4 5 4 9h-4"/></svg></button></div>
+      <div class="palette" id="palette"></div>
+      <div class="dpanel hidden" id="planPanel"></div>
+      <div class="pview" id="pview">
+        <div class="pvbar"><span>⠿</span><div class="seg2"><button data-pv="single" class="on">Single shot</button><button data-pv="360">360° view</button></div><span class="grow"></span><span class="pop" id="pvPop" title="Mở camera này ở Roombox">⧉</span></div>
+        <div class="pvbody" id="pvBody"><div class="empty" id="pvEmpty">Chưa có phòng – hãy Export to 2D từ tab Roombox</div></div>
       </div>
+      <div class="toolbar2" id="toolbar2">
+        <button class="tcol" id="tCollapse" title="Thu gọn">⌄</button><span class="tsep"></span>
+        <button data-t2="select" class="on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3l13 8-6 1.5L10 19z"/></svg>Select (v)</button>
+        <button data-t2="sketch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>Sketch (s)</button>
+        <button data-t2="lines"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l3 14 11-11z"/><circle cx="5" cy="5" r="1.5"/><circle cx="19" cy="8" r="1.5"/><circle cx="8" cy="19" r="1.5"/></svg>Draw lines (l)</button>
+        <button id="tRotate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>Rotate</button>
+        <button data-t2="erase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h11"/><path d="M4 14l8-9 7 7-6 7H8z"/><path d="M9 9l6 6" /></svg>Erase (e)</button><span class="tsep"></span>
+        <button data-t2="door"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V3h11v18"/><path d="M3 21h18"/><circle cx="14" cy="12" r=".8"/></svg>Door (d)</button>
+        <button data-t2="window"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16"/><path d="M12 4v16M4 10h16"/></svg>Window (w)</button>
+        <button data-t2="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="1"/></svg>Box (b)</button>
+        <button data-t2="missing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="1" stroke-dasharray="3 3"/></svg>Missing (m)</button>
+      </div>
+      <button class="helpbtn" id="helpBtn2" title="Trợ giúp &amp; công cụ luyện tập">?</button>
     </div>
-    <aside class="panel" id="planPanel"></aside>
   </section>
 </main>
 
@@ -230,9 +414,9 @@ const isTyping = e => ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)
 
 const TYPES = { living: 'Phòng khách', bedroom: 'Phòng ngủ', kitchen: 'Bếp', bathroom: 'Phòng tắm', toilet: 'WC', hallway: 'Hành lang', balcony: 'Ban công (Balcony)', dining: 'Phòng ăn', storage: 'Kho', other: 'Khác' };
 const TYPE_COL = { living: '#f4d29b', bedroom: '#bcd4f6', kitchen: '#c8ebc0', bathroom: '#b6e3ec', toilet: '#b6e3ec', hallway: '#e6dfcf', balcony: '#d9d9d9', dining: '#f1cccc', storage: '#e0d4f0', other: '#e7e7e7' };
-const FURN_DEF = { bathtub: ['Bồn tắm', 1.7, 0.75], toilet: ['Bồn cầu', 0.4, 0.65], sink: ['Lavabo', 0.55, 0.42], shower: ['Khay tắm đứng', 0.9, 0.9], stove: ['Bếp nấu', 0.6, 0.6], fridge: ['Tủ lạnh', 0.7, 0.7], washer: ['Máy giặt', 0.6, 0.6], bed: ['Giường', 1.6, 2.0], sofa: ['Sofa', 2.0, 0.9], table: ['Bàn', 1.2, 0.8] };
-const WALL_W = [0, 0.02, 0.06, 0.12, 0.2, 0.3];
-const WALL_NAME = ['', '1 · Tường khuyết', '2 · Mỏng (Thin)', '3 · Thường', '4 · Dày', '5 · Rất dày'];
+const FURN_DEF = { bath: ['Bath', 1.7, .75], bathtub: ['Bath', 1.7, .75], bathcorner: ['Bath corner', 1.4, 1.4], toilet: ['Toilet', .4, .65], urinal: ['Urinal', .4, .35], sink: ['Sink', .55, .42], shower: ['Shower', .9, .9], showersq: ['Shower square', .9, .9], washer: ['Wash. machine', .6, .6], stove: ['Stove', .6, .6], ksink: ['Kitchen sink', .8, .5], fridge: ['Fridge', .7, .7], dishwasher: ['Dishwasher', .6, .6], stairs: ['Stairs', 1, 3] };
+const WALL_W = [0, 0.02, 0.06, 0.15, 0.25, 0.15];
+const WALL_NAME = ['', 'Missing', 'Thin', 'Normal', 'Thick', 'Custom'];
 const OPEN_NAME = { door: 'Cửa đi', window: 'Cửa sổ', missing: 'Tường khuyết' };
 
 /* =====================================================================
@@ -414,7 +598,7 @@ function buildWorld() {
 const newBox = () => ({ pts: [], closed: false, axis: 0, openings: [], rulers: [] });
 const cams = [2, 0, 4, 1, 5, 3].map((gi, i) => {
   const g = GT[gi];
-  return { id: 'c' + (i + 1), name: 'Camera ' + (i + 1), gt: g.id, pos: { x: g.cam[0], y: g.cam[1] }, h: 1.575,
+  return { id: 'c' + (i + 1), name: { living: 'Phòng khách', kitchen: 'Bếp', hall: 'Hành lang', bath: 'Phòng tắm', bed: 'Phòng ngủ', balcony: 'Ban công' }[g.id], gt: g.id, pos: { x: g.cam[0], y: g.cam[1] }, h: 1.575,
     hidden: [1, 3, 0, 2, 3, 1][i], yaw: [0.4, 2.1, 4.0, 5.2, 1.3, 3.3][i], pitch: -0.3, fov: 80, pano: null,
     box: newBox(), hist: [], fut: [] };
 });
@@ -432,16 +616,17 @@ const panoMesh = new THREE.Mesh(new THREE.SphereGeometry(60, 64, 32).scale(-1, 1
 panoMesh.visible = false; scene.add(panoMesh);
 
 // lớp phủ (overlay) khung roombox
-const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.beginPath(); g.arc(32, 32, 26, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 8; g.strokeStyle = '#111'; g.stroke(); return new THREE.CanvasTexture(c); })();
+const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.fillStyle = '#333'; g.fillRect(4, 4, 24, 24); g.fillStyle = '#fff'; g.fillRect(8, 8, 16, 16); return new THREE.CanvasTexture(c); })();
 const ovLines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ vertexColors: true, depthTest: false, transparent: true }));
 const ovDash = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: .12, gapSize: .1, depthTest: false, transparent: true, opacity: .6 }));
-const ovPts = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ size: 13, sizeAttenuation: false, vertexColors: true, map: dotTex, alphaTest: .4, depthTest: false, transparent: true }));
-for (const o of [ovLines, ovDash, ovPts]) { o.renderOrder = 10; o.frustumCulled = false; scene.add(o); }
+const ovPts = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ size: 9, sizeAttenuation: false, vertexColors: true, map: dotTex, alphaTest: .4, depthTest: false, transparent: true }));
+const ovFill = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .38, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
+for (const o of [ovFill, ovLines, ovDash, ovPts]) { o.renderOrder = 10; o.frustumCulled = false; scene.add(o); }
 
-const COL = { floor: [.15, .85, 1], top: [.25, .9, .45], door: [1, .58, .1], window: [.3, .65, 1], missing: [1, .3, .9], sel: [1, 1, 1], ruler: [1, .85, .1], preview: [1, 1, 1], ok: [1, 1, 1], warn: [1, .78, .1], bad: [1, .22, .22], free: [.35, .55, 1] };
+const COL = { floor: [.35, .88, .25], top: [.35, .88, .25], vert: [.3, .5, 1], door: [.62, .38, .95], window: [.25, .35, 1], missing: [1, .5, .2], sel: [1, 1, 1], selc: [.3, .6, 1], ruler: [1, .85, .1], preview: [1, 1, 1], ok: [1, 1, 1], warn: [1, .78, .1], bad: [1, .22, .22], free: [.35, .55, 1], doorFill: [.62, .38, .95], missFill: [.12, .12, .16] };
 
 const rb = { cam: cams[0], mouse: { x: 0, y: 0, in: false }, keys: new Set(), mod: { alt: false, shift: false, ctrl: false },
-  drag: null, mode: null, pending: null, rulerA: null, sel: -1, magOn: true, hover: {}, dragGuides: [], ray: null, showList: true };
+  drag: null, mode: null, pending: null, rulerA: null, sel: -1, selCorner: -1, kindOpen: false, grid: false, bright: 100, contrast: 100, miniZoom: 1, magOn: true, hover: {}, dragGuides: [], ray: null, showList: true };
 const box = () => rb.cam.box;
 const raycaster = new THREE.Raycaster();
 
@@ -556,7 +741,8 @@ function aiSuggest() {
   if (!g) return toast('AI Suggest chỉ có ở căn hộ mẫu và bộ ảnh ZInD');
   commit();
   c.box.pts = g.pts.map(p => ({ x: p.x, y: p.y, lock: true, h: g.h }));
-  c.box.closed = true; c.box.axis = 0; c.box.openings = [];
+  c.box.closed = true; c.box.openings = [];
+  c.box.axis = Math.atan2(c.box.pts[1].y - c.box.pts[0].y, c.box.pts[1].x - c.box.pts[0].x); // trục phòng theo cạnh đầu tiên
   rb.sel = -1; toast('AI đã đề xuất khung phòng (bạn vẫn cần đánh dấu cửa/cửa sổ)'); changed();
 }
 function createOpening(type, h1, h2) {
@@ -596,6 +782,11 @@ function nearEdge(top = false) {
   }
   return best;
 }
+function nearOpeningHandle() {
+  const b = box(); let best = null, bd = 9;
+  b.openings.forEach((o, k) => openingRect(b, o).forEach((q, j) => { const sc = project(q.x, q.y, q.z); if (sc) { const dd = Math.hypot(sc.x - rb.mouse.x, sc.y - rb.mouse.y); if (dd < bd) { bd = dd; best = { k, j }; } } }));
+  return best;
+}
 function startCeilingDrag(idxs, anchor, normal) {
   commit();
   const y0 = planeY(rb.ray, anchor, normal);
@@ -631,6 +822,12 @@ rbEl.addEventListener('pointerdown', e => {
     let ci = nearCorner(true); if (ci < 0) ci = nearCorner(false); if (ci < 0) ci = 0;
     const p = b.pts[ci], dx = p.x - camera.position.x, dz = p.y - camera.position.z, L = Math.hypot(dx, dz) || 1;
     startCeilingDrag(b.pts.map((_, i) => i), { x: p.x, y: p.y }, { x: dx / L, y: dz / L }); return;
+  }
+  if (!e.altKey && !e.shiftKey) {
+    const oh = nearOpeningHandle();
+    if (oh) { commit(); rb.sel = oh.k; rb.selCorner = -1; rb.drag = { type: 'opHandle', k: oh.k, j: oh.j }; renderRbPanel(); return; }
+    const sc = nearCorner();
+    if (sc >= 0) { rb.drag = { type: 'click', act: 'selCorner', i: sc }; return; }
   }
   if (e.altKey) {
     const ci = nearCorner();
@@ -669,6 +866,16 @@ rbEl.addEventListener('pointermove', e => {
       const s = snapFloor(q, refs, b); q = s.p; rb.dragGuides = s.guides;
     }
     p.x = q.x; p.y = q.y;
+  } else if (d.type === 'opHandle') {
+    if (!rb.down.moved) return;
+    const o = b.openings[d.k]; if (!o) return;
+    const w = wallPlaneHit(rb.ray, b, o.wall, false); if (!w) return;
+    const left = d.j === 0 || d.j === 3, low = d.j === 0 || d.j === 1;
+    if (left) o.u1 = w.u; else o.u2 = w.u;
+    if (o.u1 > o.u2) { const t = o.u1; o.u1 = o.u2; o.u2 = t; d.j = { 0: 1, 1: 0, 2: 3, 3: 2 }[d.j]; }
+    if (low) { if (o.type === 'window') o.bottom = Math.min(w.v, (o.top ?? 99) - .05); }
+    else o.top = Math.max(w.v, o.bottom + .05);
+    d.changed = true;
   } else if (d.type === 'ceil') {
     const y = planeY(rb.ray, d.anchor, d.normal); if (y == null) return;
     d.idxs.forEach((i, k) => b.pts[i].h = clamp(d.start[k] + (y - d.y0), 1.5, 8));
@@ -688,8 +895,9 @@ rbEl.addEventListener('pointerup', e => {
     changed(); return;
   }
   if (d.type === 'ceil') { changed(); return; }
+  if (d.type === 'opHandle') { if (!d.changed) rb.cam.hist.pop(); changed(); return; }
   if (d.type === 'look') {
-    if (d.click && !moved) { rb.sel = openingAt(rb.ray, b); changed(); }
+    if (d.click && !moved) { rb.sel = openingAt(rb.ray, b); rb.selCorner = -1; rb.kindOpen = false; changed(); }
     return;
   }
   if (d.type !== 'click' || moved) return;
@@ -709,6 +917,7 @@ rbEl.addEventListener('pointerup', e => {
       }
       break;
     }
+    case 'selCorner': rb.selCorner = d.i; rb.sel = -1; break;
     case 'erase': {
       const ci = nearCorner();
       if (ci >= 0) { commit(); deleteCorner(ci); break; }
@@ -760,36 +969,51 @@ function computeHover() {
 
 // ---- vẽ overlay ----
 const lblHost = $('#rbLabels'), lblPool = []; let lblI = 0;
-function lbl(text, x, y, z, cls = '') {
+function lbl(text, x, y, z, cls = '', html = false) {
   const s = project(x, y, z); if (!s) return;
   let el = lblPool[lblI]; if (!el) { el = document.createElement('div'); lblHost.appendChild(el); lblPool.push(el); }
-  lblI++; el.className = 'lbl ' + cls; el.textContent = text; el.style.display = 'block';
+  lblI++; el.className = 'lbl ' + cls; if (html) el.innerHTML = text; else el.textContent = text; el.style.display = 'flex';
   el.style.left = s.x + 'px'; el.style.top = s.y + 'px';
 }
+const OP_ICON = { door: '<span class="dico"></span>', window: '<span style="display:inline-block;width:11px;height:11px;border:1.5px solid #555;box-sizing:border-box;background:linear-gradient(#555,#555) 50% 0/1.5px 100% no-repeat,linear-gradient(#555,#555) 0 35%/100% 1.5px no-repeat"></span>', missing: '<span style="display:inline-block;width:11px;height:11px;border:1.5px dashed #555;box-sizing:border-box"></span>' };
+const numL = v => UNIT === 'm' ? v.toFixed(2) : fmtL(v);
 function buildOverlay() {
-  const L = [], LC = [], D = [], PP = [], PC = [];
+  const L = [], LC = [], D = [], PP = [], PC = [], FT = [], FC = [];
   const b = box(), n = b.pts.length, h = rb.hover;
   const seg = (p, q, c) => { L.push(p.x, p.y, p.z, q.x, q.y, q.z); LC.push(...c, ...c); };
   const dash = (p, q) => D.push(p.x, p.y, p.z, q.x, q.y, q.z);
   const pt = (p, c) => { PP.push(p.x, p.y, p.z); PC.push(...c); };
+  const quad = (r, c) => { for (const k of [0, 1, 2, 0, 2, 3]) { FT.push(r[k].x, r[k].y, r[k].z); FC.push(...c); } };
   const F = p => ({ x: p.x, y: .003, z: p.y }), T = p => ({ x: p.x, y: p.h, z: p.y });
   const axisDir = ax => { const a = b.axis || 0; return ax === 'x' ? { x: Math.cos(a), y: Math.sin(a) } : { x: -Math.sin(a), y: Math.cos(a) }; };
   const guideLine = (r, ax) => { const d = axisDir(ax); dash({ x: r.x - d.x * 25, y: .004, z: r.y - d.y * 25 }, { x: r.x + d.x * 25, y: .004, z: r.y + d.y * 25 }); };
 
+  // lưới sàn (Grid)
+  if (rb.grid) {
+    const c0 = { x: rb.cam.pos.x, y: rb.cam.pos.y }, dx = axisDir('x'), dy = axisDir('y');
+    for (let k = -12; k <= 12; k++) {
+      const o1 = { x: c0.x + dy.x * k * .5, y: c0.y + dy.y * k * .5 }, o2 = { x: c0.x + dx.x * k * .5, y: c0.y + dx.y * k * .5 };
+      dash({ x: o1.x - dx.x * 6, y: .002, z: o1.y - dx.y * 6 }, { x: o1.x + dx.x * 6, y: .002, z: o1.y + dx.y * 6 });
+      dash({ x: o2.x - dy.x * 6, y: .002, z: o2.y - dy.y * 6 }, { x: o2.x + dy.x * 6, y: .002, z: o2.y + dy.y * 6 });
+    }
+  }
   for (const i of wallsOf(b)) {
     const p = b.pts[i], q = b.pts[(i + 1) % n];
     seg(F(p), F(q), COL.floor);
     if (b.closed) seg(T(p), T(q), COL.top);
+    lbl(numL(dist(p, q)), (p.x + q.x) / 2, 0, (p.y + q.y) / 2);
   }
-  if (b.closed) b.pts.forEach(p => { seg(F(p), T(p), COL.floor); pt(T(p), COL.top); });
-  b.pts.forEach((p, i) => {
-    const c = cornerColor(b, i); pt(F(p), c);
-  });
+  if (b.closed) b.pts.forEach(p => { seg(F(p), T(p), COL.vert); pt(T(p), COL.ok); lbl(numL(p.h), p.x, p.h / 2, p.y); });
+  b.pts.forEach((p, i) => pt(F(p), i === rb.selCorner ? COL.selc : cornerColor(b, i)));
   b.openings.forEach((o, k) => {
-    const r = openingRect(b, o), c = k === rb.sel ? COL.sel : COL[o.type];
-    for (let j = 0; j < 4; j++) seg(r[j], r[(j + 1) % 4], c);
-    if (o.type === 'missing') { seg(r[0], r[2], c); seg(r[1], r[3], c); }
-    if (o.type === 'door' && o.double) { const m0 = { x: (r[0].x + r[1].x) / 2, y: 0, z: (r[0].z + r[1].z) / 2 }; seg(m0, { ...m0, y: o.top }, c); }
+    const r = openingRect(b, o), sel = k === rb.sel, c = COL[o.type];
+    for (let j = 0; j < 4; j++) seg(r[j], r[(j + 1) % 4], sel ? COL.sel : c);
+    if (o.type === 'door') quad(r, COL.doorFill);
+    if (o.type === 'missing') quad(r, COL.missFill);
+    if (o.type === 'door' && o.double) { const m0 = { x: (r[0].x + r[1].x) / 2, y: 0, z: (r[0].z + r[1].z) / 2 }; seg(m0, { ...m0, y: r[2].y }, c); }
+    r.forEach(q => pt(q, COL.ok));
+    const cx = (r[0].x + r[1].x + r[2].x + r[3].x) / 4, cy = (r[0].y + r[1].y + r[2].y + r[3].y) / 4, cz = (r[0].z + r[1].z + r[2].z + r[3].z) / 4;
+    lbl(OP_ICON[o.type] + '<span>' + numL(o.u2 - o.u1) + '</span>', cx, cy, cz, 'op', true);
   });
   // preview điểm mới / extrusion
   if (!b.closed && n && h.floor && (rb.mod.alt || rb.mod.shift) && !rb.keys.has('r') && !rb.keys.has('e')) {
@@ -806,6 +1030,7 @@ function buildOverlay() {
       if (rb.mode === 'door') tmp.top = (rb.pending.v + w2.v) / 2;
       if (rb.mode === 'window') { tmp.bottom = Math.min(rb.pending.v, w2.v); tmp.top = Math.max(rb.pending.v, w2.v); }
       const r = openingRect(b, tmp); for (let j = 0; j < 4; j++) seg(r[j], r[(j + 1) % 4], COL[rb.mode]);
+      if (rb.mode === 'door') quad(r, COL.doorFill);
     }
   }
   // thước đo
@@ -817,6 +1042,33 @@ function buildOverlay() {
   ovDash.geometry.setAttribute('position', new THREE.Float32BufferAttribute(D, 3)); ovDash.computeLineDistances();
   ovPts.geometry.setAttribute('position', new THREE.Float32BufferAttribute(PP, 3));
   ovPts.geometry.setAttribute('color', new THREE.Float32BufferAttribute(PC, 3));
+  ovFill.geometry.setAttribute('position', new THREE.Float32BufferAttribute(FT, 3));
+  ovFill.geometry.setAttribute('color', new THREE.Float32BufferAttribute(FC, 3));
+}
+// bản đồ nhỏ (top-down) trong thẻ Panorama
+function drawMini() {
+  const cv = $('#miniMap'); if (!cv) return;
+  const W = cv.clientWidth, H = cv.clientHeight; if (!W) return;
+  if (cv.width !== W * 2) { cv.width = W * 2; cv.height = H * 2; }
+  const g = cv.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, W, H);
+  const c = rb.cam, b = c.box, ang = -(b.axis || 0);
+  // tự co để thấy trọn phòng (tâm là camera)
+  const ext = b.pts.reduce((m, p) => { const q = rot2({ x: p.x - c.pos.x, y: p.y - c.pos.y }, ang); return Math.max(m, Math.abs(q.x), Math.abs(q.y)); }, 0);
+  const s = (ext > .3 ? (Math.min(W, H) / 2 - 10) / ext : 9) * rb.miniZoom; // px / m
+  const P = p => { const q = rot2({ x: p.x - c.pos.x, y: p.y - c.pos.y }, ang); return { x: W / 2 + q.x * s, y: H / 2 + q.y * s }; };
+  g.strokeStyle = '#eef0f3'; g.lineWidth = 1;
+  for (let x = (W / 2) % s; x < W; x += s) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+  for (let y = (H / 2) % s; y < H; y += s) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  if (b.pts.length) {
+    g.beginPath(); b.pts.forEach((p, i) => { const q = P(p); i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); }); if (b.closed) g.closePath();
+    g.strokeStyle = '#3c9c3c'; g.lineWidth = 1.5; g.stroke();
+  }
+  const o = { x: W / 2, y: H / 2 }, f = rot2({ x: -Math.sin(c.yaw), y: -Math.cos(c.yaw) }, ang);
+  g.fillStyle = 'rgba(61,127,184,.35)'; g.beginPath(); g.moveTo(o.x, o.y);
+  g.lineTo(o.x + (f.x * Math.cos(.5) - f.y * Math.sin(.5)) * 18, o.y + (f.x * Math.sin(.5) + f.y * Math.cos(.5)) * 18);
+  g.lineTo(o.x + (f.x * Math.cos(-.5) - f.y * Math.sin(-.5)) * 18, o.y + (f.x * Math.sin(-.5) + f.y * Math.cos(-.5)) * 18); g.fill();
+  g.fillStyle = '#3d7fb8'; g.beginPath(); g.arc(o.x, o.y, 2.5, 0, 7); g.fill();
+  g.fillStyle = '#8a8f98'; g.font = '8px system-ui'; g.fillText('1m', 4, 10); g.fillRect(4, 12, s, 1.5);
 }
 function rbFrame() {
   const c = rb.cam, { W, H } = rbSize();
@@ -832,26 +1084,131 @@ function rbFrame() {
   lblI = 0; buildOverlay(); for (let i = lblI; i < lblPool.length; i++) lblPool[i].style.display = 'none';
   renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); renderer.render(scene, camera);
   const showMag = rb.magOn && rb.mouse.in && rb.ray;
-  $('#magBox').style.display = showMag ? 'block' : 'none';
   if (showMag) {
-    const S = 180;
+    const S = 170;
     magCam.position.copy(camera.position); magCam.fov = c.fov / 5; magCam.aspect = 1; magCam.updateProjectionMatrix();
     magCam.lookAt(camera.position.clone().add(rb.ray.direction));
-    renderer.setScissorTest(true); renderer.setScissor(W - 16 - S, 16, S, S); renderer.setViewport(W - 16 - S, 16, S, S);
+    renderer.setScissorTest(true); renderer.setScissor(W - 4 - S, 8, S, S); renderer.setViewport(W - 4 - S, 8, S, S);
     renderer.render(scene, magCam); renderer.setScissorTest(false);
   }
+  drawMini();
 }
 
 // ---- UI Roombox ----
 function renderCamList() {
   const el = $('#camList');
-  el.innerHTML = '<h3>Camera</h3>' + cams.map(c => {
+  el.innerHTML = cams.map(c => {
     const st = c.box.pts.length ? (camOk(c) ? 'ok' : 'bad') : '';
-    return `<div class="camItem ${c === rb.cam ? 'on' : ''}" data-cam="${c.id}"><span class="camTag ${st}">${c.id.toUpperCase()}</span>${c.name}</div>`;
+    const bg = c.thumb ? `background-image:url('${c.thumb}')` : '';
+    return `<div class="camThumb ${c === rb.cam ? 'on' : ''}" data-cam="${c.id}" style="${bg}"><div class="nm ${st}">${c.name}</div></div>`;
   }).join('');
-  el.querySelectorAll('.camItem').forEach(d => d.onclick = () => selectCam(cams.find(c => c.id === d.dataset.cam)));
+  el.querySelectorAll('.camThumb').forEach(d => d.onclick = () => selectCam(cams.find(c => c.id === d.dataset.cam)));
 }
-function selectCam(c) { rb.cam = c; rb.mode = null; rb.pending = null; rb.rulerA = null; rb.sel = -1; changed(); }
+// thanh trên + thanh dưới (Tasks, tên phòng, bộ đếm)
+function updateChrome() {
+  const ok = cams.filter(camOk).length;
+  const err = cams.filter(c => c.box.closed && !camOk(c)).length, warn = cams.filter(c => !c.box.closed).length;
+  $('#cntErr').innerHTML = `<i>ⓘ</i>${err}`; $('#cntErr').classList.toggle('err', err > 0);
+  $('#cntWarn').innerHTML = `<i>⚠</i>${warn}`;
+  $('#tasksBtn').textContent = `Tasks ${ok}/${cams.length}`;
+  $('#roomNavName').textContent = rb.cam.name;
+  const exported = cams.filter(c => plan.rooms.some(r => r.camId === c.id)).length;
+  $('#cntDone').innerHTML = `<i>▮</i>${exported}/${cams.length}`;
+  $('#cntErr2').innerHTML = `<i>ⓘ</i>${err}`; $('#cntWarn2').innerHTML = `<i>⚠</i>${warn}`;
+  $('#ordUnit').textContent = UNIT === 'm' ? 'm' : 'ft';
+}
+const KINDS = [['swing', 'With path'], ['sliding', 'Sliding'], ['bifold', 'Bifold'], ['dutch', 'Dutch'], ['overhead', 'Overhead'], ['pocket', 'Pocket']];
+const KIND_NAME = Object.fromEntries(KINDS);
+function renderRbPanel() {
+  const el = $('#rbPanel'), c = rb.cam, b = c.box, o = b.openings[rb.sel];
+  let html = '';
+  if (o && o.type === 'window') {
+    html = `<div class="card wrow"><b>Window</b><button class="trash" id="winDel" title="Xoá cửa sổ">🗑</button></div>`;
+  } else if (o) {
+    const isDoor = o.type === 'door', others = cams.filter(x => x !== c);
+    html = `<div class="card">
+      <div class="seg3"><button data-ot="door" class="${isDoor ? 'on' : ''}">Door</button><button data-ot="missing" class="${isDoor ? '' : 'on'}">Missing wall</button></div>
+      ${isDoor ? `
+        <div class="dd" id="ddKind"><span>${o.kind ? KIND_NAME[o.kind] : 'Choose type'}</span><span>⌄</span></div>
+        ${rb.kindOpen || !o.kind ? `<div class="ddlist">${KINDS.map(([k, t]) => `<div class="ddit" data-kind="${k}"><span class="dico"></span>${t}</div>`).join('')}</div>` : ''}
+        ${o.kind === 'swing' && !rb.kindOpen ? `
+          <div style="margin-top:8px"><label class="tgl"><input type="checkbox" id="opDouble" ${o.double ? 'checked' : ''}><span></span>Double</label></div>
+          <div class="swing">
+            <button data-sw="in" class="${o.swing === 'in' ? 'on' : ''}">︿<br>Push</button>
+            <div class="mid"><button data-hg="left" class="${o.hinge === 'left' ? 'on' : ''}">‹ Left</button><span class="dico big ${o.double ? 'dbl' : ''}"></span><button data-hg="right" class="${o.hinge === 'right' ? 'on' : ''}">Right ›</button></div>
+            <button data-sw="out" class="${o.swing === 'out' ? 'on' : ''}">Pull<br>﹀</button>
+          </div>` : ''}`
+      : `<div style="text-align:center;color:#888;margin:2px 0 4px">Use buttons below for scale</div>
+         <div class="swing">
+           <button data-st="up" class="on">︿<br>Top</button>
+           <div class="mid"><button data-st="start" class="on">‹ Left</button><button data-st="full" class="on" style="font-size:16px">⤢</button><button data-st="end" class="on">Right ›</button></div>
+           <button data-st="bottom" class="on">Bottom<br>﹀</button>
+         </div>`}
+      <select class="dest" id="opDest"><option value="">Set destination...</option>${others.map(x => `<option value="${x.id}" ${o.dest === x.id ? 'selected' : ''}>${x.name}</option>`).join('')}</select>
+      <div class="icorow"><button id="opEntry" class="${o.front ? 'on' : ''}">⚐<br>Entry point</button><button id="opNodir" class="${o.nodir ? 'on' : ''}">⊡<br>No direction</button></div>
+      <a class="dellink" id="opDel">Delete ${isDoor ? 'door' : 'missing wall'}</a>
+    </div>`;
+  } else {
+    if (rb.selCorner >= 0 && b.pts[rb.selCorner]) html += `<div class="card"><div class="ttl">Corner</div><div class="cornrow"><span>90° angle</span><label class="tgl"><input type="checkbox" id="cornLock" ${b.pts[rb.selCorner].lock ? 'checked' : ''}><span></span></label></div></div>`;
+    const n = b.pts.length, avgH = n ? b.pts.reduce((s, p) => s + p.h, 0) / n : 0, hu = UNIT === 'm' ? 'm' : 'ft';
+    const hv = v => UNIT === 'm' ? v.toFixed(2) : (v / 0.3048).toFixed(2);
+    const err = b.closed && !camOk(c);
+    html += `<div class="card">
+      <div class="ttl">Panorama</div>
+      <div class="sub">Heights, ${hu}</div>
+      <div class="hrow"><b>Camera</b><a id="hCam">${hv(c.h)}</a><b>Ceiling</b><a id="hCeil">${b.closed ? hv(avgH) : 'N/A'}</a></div>
+      <div class="mini"><canvas id="miniMap"></canvas>
+        <div class="minibtns"><button data-mz="in">+</button><button data-mz="out">-</button><button data-mz="reset">◎</button></div>
+        ${err ? `<div class="errbox">Can't built a 2D view of room due to wrong corners configuration. Please, verify that all corners marked properly regarding 90° degree option.</div>` : ''}</div>
+      <div class="hrow2"><a class="lnk" id="calib">Calibrate...</a><label class="tgl">Grid<input type="checkbox" id="gridTgl" ${rb.grid ? 'checked' : ''}><span></span></label></div>
+      <div class="sub">Brightness/Contrast ⓘ</div>
+      <div class="bc"><input type="range" id="bright" min="50" max="160" value="${rb.bright}"><input type="range" id="contrast" min="50" max="160" value="${rb.contrast}"></div>
+      <div class="btn2"><button id="movePano">Move pano</button><button id="clearRb" class="red" ${n ? '' : 'disabled'}>Clear RB</button></div>
+    </div>`;
+  }
+  el.innerHTML = html;
+  // --- gắn sự kiện ---
+  const on = (id, f) => { const x = $('#' + id); if (x) x.onclick = f; };
+  on('winDel', () => { commit(); b.openings.splice(rb.sel, 1); rb.sel = -1; changed(); });
+  if (o) {
+    el.querySelectorAll('[data-ot]').forEach(x => x.onclick = () => { commit(); setOpeningType(o, x.dataset.ot); changed(); });
+    on('ddKind', () => { rb.kindOpen = !rb.kindOpen; renderRbPanel(); });
+    el.querySelectorAll('[data-kind]').forEach(x => x.onclick = () => { commit(); o.kind = x.dataset.kind; rb.kindOpen = false; changed(); });
+    const dbl = $('#opDouble'); if (dbl) dbl.onchange = () => { commit(); o.double = dbl.checked; changed(); };
+    el.querySelectorAll('[data-sw]').forEach(x => x.onclick = () => { commit(); o.swing = x.dataset.sw; changed(); });
+    el.querySelectorAll('[data-hg]').forEach(x => x.onclick = () => { commit(); o.hinge = x.dataset.hg; changed(); });
+    el.querySelectorAll('[data-st]').forEach(x => x.onclick = () => {
+      commit(); const L = dist(b.pts[o.wall], b.pts[(o.wall + 1) % b.pts.length]);
+      ({ start: () => o.u1 = 0, end: () => o.u2 = L, full: () => { o.u1 = 0; o.u2 = L; o.top = null; o.bottom = 0; }, up: () => o.top = null, bottom: () => o.bottom = 0 })[x.dataset.st]();
+      changed();
+    });
+    const dest = $('#opDest'); if (dest) dest.onchange = () => { commit(); o.dest = dest.value || null; changed(); };
+    on('opEntry', () => { commit(); o.front = !o.front; changed(); });
+    on('opNodir', () => { commit(); o.nodir = !o.nodir; changed(); });
+    on('opDel', () => { commit(); b.openings.splice(rb.sel, 1); rb.sel = -1; changed(); });
+  }
+  const cl = $('#cornLock'); if (cl) cl.onchange = () => { commit(); b.pts[rb.selCorner].lock = cl.checked; changed(); };
+  on('hCam', () => {
+    const v = prompt('Chiều cao camera (' + (UNIT === 'm' ? 'm' : 'ft') + ')', UNIT === 'm' ? c.h.toFixed(3) : (c.h / 0.3048).toFixed(2));
+    if (v == null || !(+v > 0)) return; c.h = clamp(UNIT === 'm' ? +v : +v * 0.3048, .3, 3); changed();
+  });
+  on('hCeil', () => {
+    if (!b.closed) return toast('Cần khép kín khung sàn trước');
+    const cur = b.pts.reduce((s, p) => s + p.h, 0) / b.pts.length;
+    const v = prompt('Chiều cao trần (' + (UNIT === 'm' ? 'm' : 'ft') + ')', UNIT === 'm' ? cur.toFixed(2) : (cur / 0.3048).toFixed(2));
+    if (v == null || !(+v > 0)) return; commit(); const hh = UNIT === 'm' ? +v : +v * 0.3048; b.pts.forEach(p => p.h = clamp(hh, 1.5, 8)); changed();
+  });
+  el.querySelectorAll('[data-mz]').forEach(x => x.onclick = () => { rb.miniZoom = x.dataset.mz === 'reset' ? 1 : clamp(rb.miniZoom * (x.dataset.mz === 'in' ? 1.4 : 1 / 1.4), .3, 6); });
+  on('calib', () => toast('Calibrate: không dùng trong bài test'));
+  const gt = $('#gridTgl'); if (gt) gt.onchange = () => { rb.grid = gt.checked; };
+  const br = $('#bright'), ct = $('#contrast');
+  const applyBC = () => { renderer.domElement.style.filter = `brightness(${rb.bright / 100}) contrast(${rb.contrast / 100})`; };
+  if (br) br.oninput = () => { rb.bright = +br.value; applyBC(); };
+  if (ct) ct.oninput = () => { rb.contrast = +ct.value; applyBC(); };
+  on('movePano', () => toast('Move pano: không dùng trong bài test'));
+  on('clearRb', () => { if (!b.pts.length || !confirm('Xoá toàn bộ roombox của camera này?')) return; commit(); c.box = newBox(); rb.sel = -1; rb.selCorner = -1; changed(); });
+}
+function selectCam(c) { rb.cam = c; rb.mode = null; rb.pending = null; rb.rulerA = null; rb.sel = -1; rb.selCorner = -1; rb.kindOpen = false; changed(); }
 // ---- ảnh 360° thật ----
 let panoTarget = null; // camera cần gán lại ảnh (null = tạo camera mới)
 const nextCamId = () => 'c' + (Math.max(0, ...cams.map(c => parseInt(c.id.slice(1)) || 0)) + 1);
@@ -867,7 +1224,8 @@ function loadPanoFiles(files) {
     const c = panoTarget || newPanoCam(f.name);
     if (!panoTarget) cams.push(c);
     first = first || c;
-    new THREE.TextureLoader().load(URL.createObjectURL(f), tex => {
+    const url = URL.createObjectURL(f); c.thumb = url;
+    new THREE.TextureLoader().load(url, tex => {
       tex.colorSpace = THREE.SRGBColorSpace;
       if (c.pano) c.pano.dispose();
       c.pano = tex; c.panoName = f.name;
@@ -885,7 +1243,13 @@ rbStage.addEventListener('dragleave', () => { rbStage.style.outline = ''; });
 rbStage.addEventListener('drop', e => { e.preventDefault(); rbStage.style.outline = ''; panoTarget = null; loadPanoFiles(e.dataTransfer.files); });
 
 // ---- menu Luyện tập ----
-$('#btnPractice').onclick = e => { e.stopPropagation(); $('#menuExport').style.display = 'none'; const m = $('#menuPractice'); m.style.display = m.style.display === 'block' ? 'none' : 'block'; };
+for (const id of ['#helpBtn', '#helpBtn2']) $(id).onclick = e => { e.stopPropagation(); $('#menuExport').style.display = 'none'; const m = $('#menuPractice'); m.style.display = m.style.display === 'block' ? 'none' : 'block'; };
+$('#btnAssignImg').onclick = () => { if (!rb.cam.isPano || rb.cam.gtz) return toast('Chỉ áp dụng cho camera ảnh của bạn'); panoTarget = rb.cam; $('#panoFile').click(); };
+$('#btnDelCam').onclick = () => {
+  const c = rb.cam; if (cams.length < 2) return toast('Cần giữ lại ít nhất 1 camera');
+  if (!confirm(`Xoá ${c.name} cùng khung đã dựng?`)) return;
+  cams.splice(cams.indexOf(c), 1); plan.rooms = plan.rooms.filter(r => r.camId !== c.id); selectCam(cams[0]);
+};
 document.addEventListener('click', () => $('#menuPractice').style.display = 'none');
 $('#btnAddPano').onclick = () => { panoTarget = null; $('#panoFile').click(); };
 $('#btnZind').onclick = () => $('#zindDir').click();
@@ -911,7 +1275,8 @@ function loadZind(data, files) {
     const base = path.split('/').pop();
     const f = files.find(x => (x.webkitRelativePath || x.name).replace(/\\/g, '/').endsWith(path)) || files.find(x => x.name === base);
     if (!f) return;
-    new THREE.TextureLoader().load(URL.createObjectURL(f), tex => { tex.colorSpace = THREE.SRGBColorSpace; c.pano = tex; c.panoName = f.name; });
+    const url = URL.createObjectURL(f); c.thumb = url;
+    new THREE.TextureLoader().load(url, tex => { tex.colorSpace = THREE.SRGBColorSpace; c.pano = tex; c.panoName = f.name; renderCamList(); });
   };
   // cùng bộ ảnh đã nạp trước đó → chỉ gắn lại ảnh, giữ bài làm
   if (cams.length === list.length && cams.every((c, i) => c.gtz && c.panoPath === list[i].image_path)) {
@@ -926,7 +1291,8 @@ function loadZind(data, files) {
     const L = p.layout_raw, t = p.floor_plan_transformation.translation;
     const gtz = { pts: L.vertices.map(M), h: p.ceiling_height * k, label: p.label, type: ZTYPE[p.label] || null,
       nOpen: n3(L.doors) + n3(L.windows) + n3(L.openings), gpos: { x: t[0] * smpc, y: t[1] * smpc } };
-    const c = { id: 'c' + (i + 1), name: 'Camera ' + (i + 1), gt: null, isPano: true, gtz, panoPath: p.image_path, pos: { x: 0, y: 0 }, h: k, hidden: 0, yaw: 0, pitch: -0.2, fov: 80, pano: null, box: newBox(), hist: [], fut: [] };
+    const base = p.label.charAt(0).toUpperCase() + p.label.slice(1), dupN = cams.filter(x => x.name.startsWith(base)).length;
+    const c = { id: 'c' + (i + 1), name: dupN ? `${base} ${dupN + 1}` : base, gt: null, isPano: true, gtz, panoPath: p.image_path, pos: { x: 0, y: 0 }, h: k, hidden: 0, yaw: 0, pitch: -0.2, fov: 80, pano: null, box: newBox(), hist: [], fut: [] };
     cams.push(c); attach(c, p.image_path);
   });
   setTab('rb'); selectCam(cams[0]);
@@ -969,60 +1335,11 @@ $('#btnNew').onclick = () => {
   try { localStorage.removeItem(LS_KEY); } catch (e) { }
   location.reload();
 };
-function renderRbPanel() {
-  const el = $('#rbPanel'), c = rb.cam, b = c.box, o = b.openings[rb.sel];
-  const custom = c.isPano && !c.gtz;
-  $('#mwTools').style.display = o && o.type === 'missing' ? 'flex' : 'none';
-  el.classList.toggle('hidden', !o && !custom);
-  let html = '';
-  if (o) {
-    const seg = (key, opts) => `<div class="seg">${opts.map(([v, t]) => `<button class="btn small ${String(o[key]) === v ? 'on' : ''}" data-k="${key}" data-v="${v}">${t}</button>`).join('')}</div>`;
-    html += `<h3>${OPEN_NAME[o.type]}</h3>
-      <div class="row"><label>Loại</label>${seg('type', [['door', 'Cửa đi'], ['window', 'Cửa sổ'], ['missing', 'Tường khuyết']])}</div>
-      ${o.type === 'door' ? `
-      <div class="row"><label>Loại cửa</label>${seg('double', [['false', 'Single'], ['true', 'Double']])}</div>
-      <div class="row"><label>Chiều mở</label>${seg('swing', [['in', 'Đẩy'], ['out', 'Kéo']])}</div>
-      <div class="row"><label>Bản lề</label>${seg('hinge', [['left', 'Trái'], ['right', 'Phải']])}</div>
-      <div class="row"><label>Front door</label><input type="checkbox" id="opFront" ${o.front ? 'checked' : ''}></div>` : ''}`;
-  }
-  if (custom) html += (o ? '<hr>' : '') + `<h3>Ảnh 360° của bạn (luyện tập)</h3>
-      <div class="row"><label>Tên</label><input type="text" id="camName" value="${c.name.replace(/"/g, '&quot;')}"></div>
-      <div class="row"><label>Loại camera</label><select id="camPreset">${CAM_PRESETS.map(([t, h]) => `<option value="${h}" ${Math.abs(c.h - h) < 1e-3 ? 'selected' : ''}>${t}</option>`).join('')}<option value="" ${CAM_PRESETS.some(([, h]) => Math.abs(c.h - h) < 1e-3) ? '' : 'selected'}>Tuỳ chỉnh</option></select></div>
-      <div class="row"><label>Cao camera</label><input type="number" id="camH" step="0.005" min="0.5" max="3" value="${c.h}"> m</div>
-      <p>${c.pano ? 'Ảnh: ' + (c.panoName || '') : '<b style="color:var(--bad)">Chưa có ảnh – bấm “Gán ảnh”.</b>'}</p>
-      <div class="row"><button class="btn small" id="camImg">Gán ảnh</button><button class="btn small danger" id="camDel">Xoá camera</button></div>`;
-  el.innerHTML = html;
-  el.querySelectorAll('[data-k]').forEach(btn => btn.onclick = () => {
-    commit(); const k = btn.dataset.k, v = btn.dataset.v;
-    if (k === 'type') setOpeningType(o, v); else o[k] = v === 'true' ? true : v === 'false' ? false : v;
-    changed();
-  });
-  const fr = $('#opFront'); if (fr) fr.onchange = () => { commit(); o.front = fr.checked; changed(); };
-  const ch = $('#camH'); if (ch) ch.onchange = () => { c.h = clamp(parseFloat(ch.value) || 1.575, .5, 3); changed(); };
-  const cpre = $('#camPreset'); if (cpre) cpre.onchange = () => { if (cpre.value) { c.h = +cpre.value; changed(); } };
-  const cn = $('#camName'); if (cn) cn.onchange = () => { c.name = cn.value.trim() || c.id.toUpperCase(); changed(); };
-  const ci = $('#camImg'); if (ci) ci.onclick = () => { panoTarget = c; $('#panoFile').click(); };
-  const cd = $('#camDel'); if (cd) cd.onclick = () => {
-    if (cams.length < 2) return toast('Cần giữ lại ít nhất 1 camera');
-    if (!confirm(`Xoá ${c.name} cùng khung đã dựng?`)) return;
-    cams.splice(cams.indexOf(c), 1);
-    plan.rooms = plan.rooms.filter(r => r.camId !== c.id);
-    if (c.pano) c.pano.dispose();
-    selectCam(cams[0]);
-  };
-}
-// 5 nút kéo giãn tường khuyết (góc trên bên phải)
-document.querySelectorAll('#mwTools [data-st]').forEach(btn => btn.onclick = () => {
-  const b = box(), o = b.openings[rb.sel]; if (!o) return;
-  commit(); const L = dist(b.pts[o.wall], b.pts[(o.wall + 1) % b.pts.length]);
-  ({ start: () => o.u1 = 0, end: () => o.u2 = L, full: () => { o.u1 = 0; o.u2 = L; }, up: () => { o.top = null; o.bottom = 0; }, del: () => { b.openings.splice(rb.sel, 1); rb.sel = -1; } })[btn.dataset.st]();
-  changed();
-});
 function setMode(m) {
   if (!box().closed) return toast('Cần khép kín khung sàn trước khi thêm cửa');
   rb.mode = m; rb.pending = null; rb.sel = -1; changed();
 }
-function changed() { renderCamList(); renderRbPanel(); if (activeTab === 'plan') renderPlanPanel(); saveLocal(); }
+function changed() { renderCamList(); renderRbPanel(); updateChrome(); if (activeTab === 'plan') renderPlanPanel(); saveLocal(); }
 
 function rbKey(e, k) {
   if (k === 'tab') { e.preventDefault(); $('#camList').classList.toggle('hidden'); return; }
@@ -1063,7 +1380,7 @@ function exportCam(c) {
   }
   pts = pts.map(p => ({ x: p.x + off.x, y: p.y + off.y }));
   const room = {
-    id: old ? old.id : uid(), camId: c.id, name: old ? old.name : '', type: old ? old.type : 'other', rot: rotK,
+    id: old ? old.id : uid(), camId: c.id, name: old ? old.name : c.name, type: old ? old.type : 'usual', nameVis: old ? old.nameVis : true, measVis: old ? old.measVis : false, rot: rotK,
     pts, walls: pts.map(() => 3), cam: { ...off }, label: centroid(pts),
     openings: b.openings.map(o => ({ edge: o.wall, u1: o.u1, u2: o.u2, type: o.type, bottom: o.bottom, top: o.top, double: o.double, kind: o.kind, swing: o.swing, hinge: o.hinge, front: o.front })),
   };
@@ -1072,6 +1389,7 @@ function exportCam(c) {
 }
 function doExport(which) {
   $('#menuExport').style.display = 'none';
+  if (which === 'merge' || which === 'locate') return toast((which === 'merge' ? 'Run merge tool' : 'Run locate tool') + ': không dùng trong bài test');
   const list = which === 'all' ? cams : [rb.cam];
   pushPlan();
   const ok = list.filter(exportCam), skip = list.length - ok.length;
@@ -1098,7 +1416,7 @@ let TH = {};
 function readTheme() { const cs = getComputedStyle(document.body); for (const k of ['canvas', 'grid', 'grid2', 'wall', 'accent', 'text', 'muted', 'bad']) TH[k] = cs.getPropertyValue('--' + k).trim(); TH.dark = document.body.classList.contains('dark'); }
 readTheme();
 const roomById = id => plan.rooms.find(r => r.id === id);
-const roomName = r => r.name || TYPES[r.type];
+const roomName = r => r.name || 'Room';
 const edgePts = (r, i) => [r.pts[i], r.pts[(i + 1) % r.pts.length]];
 function openingSeg(r, o) {
   const [a, b] = edgePts(r, o.edge), L = dist(a, b), d = { x: (b.x - a.x) / L, y: (b.y - a.y) / L };
@@ -1138,111 +1456,145 @@ function inFurn(f, p, pad = 0) { const l = furnLocal(f, p); return Math.abs(l.x)
 const insideAny = (rooms, p) => rooms.some(r => pointInPoly(p, r.pts));
 
 // ---- vẽ 2D ----
+// vẽ ký hiệu thiết bị tại gốc toạ độ, kích thước w×h (px)
+function furnShape(g, kind, w, h, S, ink, paper) {
+  g.strokeStyle = ink; g.fillStyle = paper; g.lineWidth = 1.2;
+  const R = (x, y, ww, hh, r = 0) => { g.beginPath(); g.roundRect(x, y, ww, hh, Math.max(0, Math.min(r, ww / 2, hh / 2))); g.fill(); g.stroke(); };
+  const E = (x, y, rx, ry) => { g.beginPath(); g.ellipse(x, y, Math.max(rx, .5), Math.max(ry, .5), 0, 0, 7); g.fill(); g.stroke(); };
+  const Ln = (x1, y1, x2, y2) => { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+  switch (kind) {
+    case 'bath': case 'bathtub': R(-w / 2, -h / 2, w, h, 3); R(-w / 2 + w * .06, -h / 2 + h * .1, w * .88, h * .8, Math.min(w, h) * .35); E(w * .36, 0, Math.min(w, h) * .05, Math.min(w, h) * .05); break;
+    case 'bathcorner': g.beginPath(); g.moveTo(-w / 2, -h / 2); g.lineTo(w / 2, -h / 2); g.lineTo(w / 2, -h / 2 + h * .35); g.lineTo(-w / 2 + w * .35, h / 2); g.lineTo(-w / 2, h / 2); g.closePath(); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(-w / 2 + w * .1, -h / 2 + h * .1); g.lineTo(w / 2 - w * .1, -h / 2 + h * .1); g.lineTo(-w / 2 + w * .1, h / 2 - h * .1); g.closePath(); g.stroke(); break;
+    case 'toilet': R(-w / 2, -h / 2, w, h * .28, 2); E(0, -h / 2 + h * .28 + h * .36, w * .42, h * .34); break;
+    case 'urinal': R(-w / 2, -h / 2, w, h * .3, 2); E(0, h * .1, w * .4, h * .4); break;
+    case 'sink': R(-w / 2, -h / 2, w, h, 3); E(0, h * .05, w * .33, h * .3); break;
+    case 'shower': g.beginPath(); g.moveTo(-w / 2, -h / 2); g.lineTo(w / 2, -h / 2); g.lineTo(w / 2, -h / 2 + h * .25); g.arc(-w / 2, -h / 2, w * .95, .26, 1.31); g.lineTo(-w / 2, -h / 2); g.closePath(); g.fill(); g.stroke(); E(0, 0, Math.min(w, h) * .05, Math.min(w, h) * .05); break;
+    case 'showersq': R(-w / 2, -h / 2, w, h); R(-w / 2 + 3, -h / 2 + 3, w - 6, h - 6); E(0, 0, Math.min(w, h) * .05, Math.min(w, h) * .05); break;
+    case 'washer': R(-w / 2, -h / 2, w, h); E(0, 0, w * .32, h * .32); break;
+    case 'stove': R(-w / 2, -h / 2, w, h); for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) E(x * w / 4, y * h / 4, w * .15, h * .15); break;
+    case 'fridge': R(-w / 2, -h / 2, w, h); Ln(-w / 2, -h / 2 + h * .2, w / 2, -h / 2 + h * .2); break;
+    case 'ksink': R(-w / 2, -h / 2, w, h); R(-w / 2 + w * .06, -h / 2 + h * .15, w * .4, h * .7, 3); R(w * .04, -h / 2 + h * .15, w * .4, h * .7, 3); break;
+    case 'dishwasher': R(-w / 2, -h / 2, w, h); Ln(-w / 2, -h / 2 + h * .15, w / 2, -h / 2 + h * .15); break;
+    case 'stairs': R(-w / 2, -h / 2, w, h); for (let k = 1; k < 10; k++) Ln(-w / 2, -h / 2 + h * k / 10, w / 2, -h / 2 + h * k / 10); Ln(0, h / 2 - 4, 0, -h / 2 + 6); Ln(-4, -h / 2 + 12, 0, -h / 2 + 6); Ln(4, -h / 2 + 12, 0, -h / 2 + 6); break;
+    default: R(-w / 2, -h / 2, w, h, 2);
+  }
+}
 function drawFurn(g, f, selected) {
   const s = toS(f), S = view2.s, w = f.w * S, h = f.h * S;
   g.save(); g.translate(s.x, s.y); g.rotate(f.rot * DEG);
-  g.strokeStyle = selected ? TH.accent : TH.wall; g.fillStyle = TH.canvas; g.lineWidth = 1.3;
-  const R = (x, y, ww, hh, r = 0) => { g.beginPath(); g.roundRect(x, y, ww, hh, r); g.fill(); g.stroke(); };
-  const E = (x, y, rx, ry) => { g.beginPath(); g.ellipse(x, y, Math.max(rx, .5), Math.max(ry, .5), 0, 0, 7); g.fill(); g.stroke(); };
-  const Ln = (x1, y1, x2, y2) => { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
-  switch (f.kind) {
-    case 'bathtub': R(-w / 2, -h / 2, w, h, 4); R(-w / 2 + .07 * S, -h / 2 + .07 * S, w - .14 * S, h - .14 * S, Math.min(w, h) * .3); E(w / 2 - .2 * S, 0, .03 * S, .03 * S); break;
-    case 'toilet': R(-w / 2, -h / 2, w, h * .28, 2); E(0, -h / 2 + h * .28 + h * .36, w * .42, h * .34); break;
-    case 'sink': R(-w / 2, -h / 2, w, h, 3); E(0, h * .05, w * .33, h * .3); break;
-    case 'shower': R(-w / 2, -h / 2, w, h); Ln(-w / 2, -h / 2, w / 2, h / 2); Ln(w / 2, -h / 2, -w / 2, h / 2); E(0, 0, .04 * S, .04 * S); break;
-    case 'stove': R(-w / 2, -h / 2, w, h); for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) E(x * w / 4, y * h / 4, w * .15, h * .15); break;
-    case 'fridge': R(-w / 2, -h / 2, w, h); Ln(-w / 2, -h / 2 + h * .2, w / 2, -h / 2 + h * .2); g.fillStyle = TH.wall; g.font = `${Math.max(8, S * .2)}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('TL', 0, h * .1); break;
-    case 'washer': R(-w / 2, -h / 2, w, h); E(0, 0, w * .32, h * .32); break;
-    case 'bed': R(-w / 2, -h / 2, w, h, 3); R(-w / 2 + w * .08, -h / 2 + h * .05, w * .38, h * .15, 4); R(w * .04, -h / 2 + h * .05, w * .38, h * .15, 4); Ln(-w / 2, -h / 2 + h * .32, w / 2, -h / 2 + h * .32); break;
-    case 'sofa': R(-w / 2, -h / 2, w, h, 4); R(-w / 2, -h / 2, w, h * .28, 3); R(-w / 2, -h / 2, w * .1, h, 3); R(w / 2 - w * .1, -h / 2, w * .1, h, 3); break;
-    default: R(-w / 2, -h / 2, w, h, 2); R(-w / 2 + 4, -h / 2 + 4, w - 8, h - 8, 2);
-  }
-  if (selected) { g.setLineDash([4, 3]); g.strokeStyle = TH.accent; g.strokeRect(-w / 2 - 3, -h / 2 - 3, w + 6, h + 6); g.setLineDash([]); g.fillStyle = TH.accent; g.fillRect(w / 2 - 4, h / 2 - 4, 8, 8); }
+  furnShape(g, f.kind, w, h, S, selected ? '#3d7fb8' : (TH.dark ? '#c8ccd3' : '#555b66'), TH.dark ? '#22252b' : '#ffffff');
+  if (selected) { g.setLineDash([4, 3]); g.strokeStyle = '#3d7fb8'; g.strokeRect(-w / 2 - 3, -h / 2 - 3, w + 6, h + 6); g.setLineDash([]); g.fillStyle = '#3d7fb8'; g.fillRect(w / 2 - 4, h / 2 - 4, 8, 8); }
   g.restore();
 }
-function strokeWall(g, a, b, type, color) {
+const wallThick = (r, i) => r.walls[i] === 5 ? ((r.thick && r.thick[i]) || 15) / 100 : WALL_W[r.walls[i]];
+function strokeWall(g, a, b, type, color, th, dashColor) {
   const A = toS(a), B = toS(b);
   g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y);
-  if (type === 1) { g.setLineDash([6, 4]); g.lineWidth = 1.5; } else { g.setLineDash([]); g.lineWidth = Math.max(2, WALL_W[type] * view2.s); }
-  g.strokeStyle = color; g.lineCap = type === 1 ? 'butt' : 'square'; g.stroke(); g.setLineDash([]);
+  if (type === 1) { g.setLineDash([5, 4]); g.lineWidth = 1.2; g.strokeStyle = dashColor || color; g.lineCap = 'butt'; }
+  else { g.setLineDash([]); g.lineWidth = Math.max(2, th * view2.s); g.strokeStyle = color; g.lineCap = 'square'; }
+  g.stroke(); g.setLineDash([]);
 }
+let pvCamId = null, pvMode = 'single', boxDrag = null;
 function draw2D() {
   const g = pctx, W = pc.clientWidth, H = pc.clientHeight, S = view2.s;
+  const C = TH.dark ? { bg: '#1b1d22', grid: '#23262c', grid2: '#2b2f36', room: '#22252b', bal: '#3b381f', sel: '#26324a', wall: '#666c77', line: '#8a909b', win: '#5874a8', door: '#8a909b', text: '#d6d9df', dot: '#8a909b' }
+    : { bg: '#ffffff', grid: '#f2f3f6', grid2: '#e7e9ed', room: '#f6f7f9', bal: '#fbf4cc', sel: '#e6edf8', wall: '#cfd2d7', line: '#a9adb5', win: '#a5b9df', door: '#b0b4bb', text: '#596070', dot: '#9da2aa' };
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.fillStyle = TH.canvas; g.fillRect(0, 0, W, H);
-  // lưới
+  g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
   const tl = toW({ x: 0, y: 0 }), br = toW({ x: W, y: H }), step = S >= 40 ? 0.5 : 1;
-  for (let x = Math.floor(tl.x / step) * step; x <= br.x; x += step) { const sx = toS({ x, y: 0 }).x; g.strokeStyle = Math.abs(x % 1) < 1e-6 ? TH.grid2 : TH.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(sx, 0); g.lineTo(sx, H); g.stroke(); }
-  for (let y = Math.floor(tl.y / step) * step; y <= br.y; y += step) { const sy = toS({ x: 0, y }).y; g.strokeStyle = Math.abs(y % 1) < 1e-6 ? TH.grid2 : TH.grid; g.beginPath(); g.moveTo(0, sy); g.lineTo(W, sy); g.stroke(); }
+  g.lineWidth = 1;
+  for (let x = Math.floor(tl.x / step) * step; x <= br.x; x += step) { const sx = toS({ x, y: 0 }).x; g.strokeStyle = Math.abs(x % 1) < 1e-6 ? C.grid2 : C.grid; g.beginPath(); g.moveTo(sx, 0); g.lineTo(sx, H); g.stroke(); }
+  for (let y = Math.floor(tl.y / step) * step; y <= br.y; y += step) { const sy = toS({ x: 0, y }).y; g.strokeStyle = Math.abs(y % 1) < 1e-6 ? C.grid2 : C.grid; g.beginPath(); g.moveTo(0, sy); g.lineTo(W, sy); g.stroke(); }
 
   const selRoom = sel2 && sel2.id ? roomById(sel2.id) : null;
-  const selCluster = sel2 && sel2.kind === 'room' && selRoom ? cluster(selRoom) : [];
-  // nền phòng
+  const roomSel = selRoom && (sel2.kind === 'room' || sel2.kind === 'label');
   for (const r of plan.rooms) {
     g.beginPath(); r.pts.forEach((p, i) => { const s = toS(p); i ? g.lineTo(s.x, s.y) : g.moveTo(s.x, s.y); }); g.closePath();
-    g.globalAlpha = TH.dark ? .22 : .5; g.fillStyle = TYPE_COL[r.type]; g.fill(); g.globalAlpha = 1;
-    if (selCluster.includes(r) && r !== selRoom) { g.globalAlpha = .12; g.fillStyle = TH.accent; g.fill(); g.globalAlpha = 1; }
-    if (r === selRoom && sel2.kind === 'room') { g.globalAlpha = .18; g.fillStyle = TH.accent; g.fill(); g.globalAlpha = 1; }
+    g.fillStyle = roomSel && r === selRoom ? C.sel : r.type === 'balcony' ? C.bal : C.room; g.fill();
   }
   for (const f of plan.furn) drawFurn(g, f, sel2 && sel2.kind === 'furn' && sel2.id === f.id);
-  // tường (vàng = lệch nhẹ)
+  // tường (vàng = lệch nhẹ, cam = đang chọn)
   const nm = new Set(nearMissVerts());
   for (const r of plan.rooms) for (let i = 0; i < r.pts.length; i++) {
-    const [a, b] = edgePts(r, i);
-    const isSel = sel2 && sel2.kind === 'wall' && sel2.id === r.id && sel2.edge === i;
-    strokeWall(g, a, b, r.walls[i], isSel ? TH.accent : (edgeYellow(a, b) || nm.has(a) || nm.has(b)) ? '#f2b705' : TH.wall);
+    const [a, b] = edgePts(r, i), isSel = sel2 && sel2.kind === 'wall' && sel2.id === r.id && sel2.edge === i;
+    const col = isSel ? '#f0a030' : (edgeYellow(a, b) || nm.has(a) || nm.has(b)) ? '#f2c230' : C.wall;
+    strokeWall(g, a, b, r.walls[i], col, wallThick(r, i), isSel ? '#f0a030' : C.line);
   }
-  for (const s of plan.sketches) strokeWall(g, s.a, s.b, s.type, sel2 && sel2.kind === 'sketch' && sel2.id === s.id ? TH.accent : TH.wall);
-  // cửa
+  for (const s of plan.sketches) strokeWall(g, s.a, s.b, s.type, sel2 && sel2.kind === 'sketch' && sel2.id === s.id ? '#f0a030' : C.wall, s.type === 5 ? .15 : WALL_W[s.type], sel2 && sel2.kind === 'sketch' && sel2.id === s.id ? '#f0a030' : C.line);
+  // cửa đi / cửa sổ / tường khuyết (cửa chung giữa 2 phòng chỉ vẽ cánh 1 lần)
+  const drawnDoors = [];
   for (const r of plan.rooms) r.openings.forEach((o, k) => {
     const sg = openingSeg(r, o), A = toS(sg.p1), B = toS(sg.p2), isSel = sel2 && sel2.kind === 'opening' && sel2.id === r.id && sel2.idx === k;
-    const ww = Math.max(4, WALL_W[r.walls[o.edge]] * S + 3);
-    g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.strokeStyle = TH.canvas; g.lineWidth = ww; g.lineCap = 'butt'; g.stroke();
-    g.strokeStyle = isSel ? TH.accent : TH.wall; g.lineWidth = 1.3;
-    const nx = sg.n.x, ny = sg.n.y;
-    if (o.type === 'window') {
-      for (const t of [-.5, 0, .5]) { g.beginPath(); g.moveTo(A.x + nx * ww * t, A.y + ny * ww * t); g.lineTo(B.x + nx * ww * t, B.y + ny * ww * t); g.stroke(); }
-    } else if (o.type === 'missing') {
-      g.setLineDash([5, 4]); g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.stroke(); g.setLineDash([]);
-    } else if (o.kind === 'sliding') {
+    const dup = o.type === 'door' && !isSel && drawnDoors.some(q => (dist(q.a, sg.p1) < .06 && dist(q.b, sg.p2) < .06) || (dist(q.a, sg.p2) < .06 && dist(q.b, sg.p1) < .06));
+    if (o.type === 'door' && !dup) drawnDoors.push({ a: sg.p1, b: sg.p2 });
+    const ww = Math.max(3, wallThick(r, o.edge) * S + 2);
+    g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.lineCap = 'butt';
+    if (o.type === 'window') { g.strokeStyle = isSel ? '#f0a030' : C.win; g.lineWidth = ww - 1; g.stroke(); return; }
+    g.strokeStyle = r.type === 'balcony' ? C.bal : C.room; g.lineWidth = ww; g.stroke();
+    const ink = isSel ? '#f0a030' : C.door, nx = sg.n.x, ny = sg.n.y;
+    g.strokeStyle = ink; g.lineWidth = 1;
+    if (o.type === 'missing') { g.setLineDash([5, 4]); g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.stroke(); g.setLineDash([]); return; }
+    if (dup) return;
+    if (o.kind && o.kind !== 'swing') {
       const off = ww * .25;
       g.beginPath(); g.moveTo(A.x + nx * off, A.y + ny * off); g.lineTo(A.x + (B.x - A.x) * .6 + nx * off, A.y + (B.y - A.y) * .6 + ny * off); g.stroke();
       g.beginPath(); g.moveTo(B.x - nx * off, B.y - ny * off); g.lineTo(B.x + (A.x - B.x) * .6 - nx * off, B.y + (A.y - B.y) * .6 - ny * off); g.stroke();
-    } else {
-      const side = o.swing === 'out' ? -1 : 1, sn = { x: nx * side, y: ny * side };
-      const leaves = o.double ? [[A, B, .5], [B, A, .5]] : (o.hinge === 'right' ? [[B, A, 1]] : [[A, B, 1]]);
-      for (const [h, other, frac] of leaves) {
-        const len = Math.hypot(other.x - h.x, other.y - h.y) * frac;
-        const tip = { x: h.x + sn.x * len, y: h.y + sn.y * len };
-        g.beginPath(); g.moveTo(h.x, h.y); g.lineTo(tip.x, tip.y); g.stroke();
-        const a0 = Math.atan2(other.y - h.y, other.x - h.x), a1 = Math.atan2(sn.y, sn.x);
-        let diff = a1 - a0; while (diff > Math.PI) diff -= 2 * Math.PI; while (diff < -Math.PI) diff += 2 * Math.PI;
-        g.beginPath(); g.arc(h.x, h.y, len, a0, a1, diff < 0); g.setLineDash([3, 3]); g.stroke(); g.setLineDash([]);
-      }
+      return;
+    }
+    const side = o.swing === 'out' ? -1 : 1, sn = { x: nx * side, y: ny * side };
+    const leaves = o.double ? [[A, B, .5], [B, A, .5]] : (o.hinge === 'right' ? [[B, A, 1]] : [[A, B, 1]]);
+    for (const [h, other, frac] of leaves) {
+      const len = Math.hypot(other.x - h.x, other.y - h.y) * frac;
+      g.beginPath(); g.moveTo(h.x, h.y); g.lineTo(h.x + sn.x * len, h.y + sn.y * len); g.stroke();
+      const a0 = Math.atan2(other.y - h.y, other.x - h.x), a1 = Math.atan2(sn.y, sn.x);
+      let diff = a1 - a0; while (diff > Math.PI) diff -= 2 * Math.PI; while (diff < -Math.PI) diff += 2 * Math.PI;
+      g.beginPath(); g.arc(h.x, h.y, len, a0, a1, diff < 0); g.stroke();
     }
   });
-  // camera + nhãn
+  // chấm góc tường
+  g.fillStyle = C.dot;
+  for (const r of plan.rooms) for (const p of r.pts) { const s = toS(p); g.beginPath(); g.arc(s.x, s.y, 1.8, 0, 7); g.fill(); }
+  // kích thước tường (khi Measurements = Visible)
+  g.font = '10px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = C.text;
+  for (const r of plan.rooms) if (r.measVis) r.pts.forEach((p, i) => {
+    const [a, b] = edgePts(r, i), n = inwardNormal(r.pts, i), m = toS({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+    g.fillText(numL(dist(a, b)), m.x - n.x * 14, m.y - n.y * 14);
+  });
+  // camera + hướng nhìn + tên phòng
   for (const r of plan.rooms) {
-    const c = toS(r.cam), rad = Math.max(6, .2 * S);
-    g.beginPath(); g.arc(c.x, c.y, rad, 0, 7); g.fillStyle = 'rgba(47,107,255,.15)'; g.fill(); g.strokeStyle = TH.accent; g.lineWidth = 1.5; g.stroke();
-    g.beginPath(); g.arc(c.x, c.y, 2.5, 0, 7); g.fillStyle = TH.accent; g.fill();
-    const L = toS(r.label), lsel = sel2 && sel2.kind === 'label' && sel2.id === r.id;
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 13px system-ui'; g.fillStyle = lsel ? TH.accent : TH.text;
-    g.fillText(roomName(r), L.x, L.y);
+    if (r.cam) {
+      const c = toS(r.cam), cm = cams.find(x => x.id === r.camId);
+      if (cm && r.camId === pvCamId) {
+        const ang = -(cm.box.axis || 0) + (cm.hidden + r.rot) * Math.PI / 2, f = rot2({ x: -Math.sin(cm.yaw), y: -Math.cos(cm.yaw) }, ang), half = (pvMode === 'single' ? 32 : 52) * DEG, Lc = 34;
+        g.fillStyle = 'rgba(61,127,184,.55)'; g.beginPath(); g.moveTo(c.x, c.y);
+        g.lineTo(c.x + rot2(f, -half).x * Lc, c.y + rot2(f, -half).y * Lc); g.lineTo(c.x + rot2(f, half).x * Lc, c.y + rot2(f, half).y * Lc); g.closePath(); g.fill();
+      }
+      g.fillStyle = '#3d7fb8'; g.beginPath(); g.arc(c.x, c.y, 4, 0, 7); g.fill();
+    }
+    if (r.nameVis !== false && !plan.hideNames) {
+      const L = toS(r.label), lsel = sel2 && sel2.kind === 'label' && sel2.id === r.id;
+      g.font = '11px system-ui'; g.fillStyle = lsel ? '#3d7fb8' : C.text; g.fillText(roomName(r), L.x, L.y);
+    }
   }
-  // đỉnh
+  // điểm nắm của phòng đang chọn
   for (const r of plan.rooms) {
     const show = r === selRoom || (drag2 && drag2.type === 'vertex' && drag2.room === r);
-    r.pts.forEach(p => { if (!show) return; const s = toS(p); g.fillStyle = TH.canvas; g.strokeStyle = TH.accent; g.lineWidth = 1.5; g.fillRect(s.x - 4, s.y - 4, 8, 8); g.strokeRect(s.x - 4, s.y - 4, 8, 8); });
+    if (show) r.pts.forEach(p => { const s = toS(p); g.fillStyle = '#fff'; g.strokeStyle = '#3d7fb8'; g.lineWidth = 1.5; g.fillRect(s.x - 4, s.y - 4, 8, 8); g.strokeRect(s.x - 4, s.y - 4, 8, 8); });
   }
-  // đường gióng
-  g.setLineDash([5, 5]); g.strokeStyle = TH.accent; g.lineWidth = 1;
+  g.setLineDash([5, 5]); g.strokeStyle = '#3d7fb8'; g.lineWidth = 1;
   for (const gd of guides2) { g.beginPath(); if (gd.x != null) { const sx = toS({ x: gd.x, y: 0 }).x; g.moveTo(sx, 0); g.lineTo(sx, H); } else { const sy = toS({ x: 0, y: gd.y }).y; g.moveTo(0, sy); g.lineTo(W, sy); } g.stroke(); }
   g.setLineDash([]);
-  if (tool2 === 'sketch' && sketchStart) { const a = toS(sketchStart), b = toS(snapSketch(toW(mouse2))); g.strokeStyle = TH.accent; g.lineWidth = 2; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
+  if ((tool2 === 'sketch' || tool2 === 'lines') && sketchStart) { const a = toS(sketchStart), b = toS(snapSketch(toW(mouse2))); g.strokeStyle = '#3d7fb8'; g.lineWidth = tool2 === 'lines' ? 1 : 2; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
+  if (boxDrag) { const a = toS(boxDrag.a), b = toS(boxDrag.b); g.strokeStyle = '#3d7fb8'; g.lineWidth = 1.5; g.setLineDash([5, 4]); g.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y); g.setLineDash([]); }
+  // thước tỉ lệ (góc dưới phải)
+  const x0 = W - 170, y0 = H - 22; g.strokeStyle = C.line; g.fillStyle = C.text; g.lineWidth = 1; g.font = '8px system-ui'; g.textAlign = 'left';
+  g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + S * 3, y0); g.stroke();
+  for (let k = 0; k <= 30; k++) { const x = x0 + S * k / 10; if (x > W - 8) break; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y0 - (k % 10 === 0 ? 7 : k % 5 === 0 ? 5 : 3)); g.stroke(); }
+  g.fillText('0m', x0, y0 - 11);
 }
 function labelBad(r) {
-  if (dist(r.label, r.cam) < 0.55) return true;
+  if (r.cam && dist(r.label, r.cam) < 0.55) return true;
   return plan.furn.some(f => inFurn(f, r.label, 0.15));
 }
 
@@ -1251,7 +1603,7 @@ function hit2(w) {
   const tol = 8 / view2.s;
   if (sel2 && sel2.kind === 'furn') { const f = plan.furn.find(x => x.id === sel2.id); if (f) { const l = furnLocal(f, w); if (Math.abs(l.x - f.w / 2) < tol && Math.abs(l.y - f.h / 2) < tol) return { kind: 'handle', id: f.id }; } }
   for (const r of plan.rooms) for (let i = 0; i < r.pts.length; i++) if (dist(r.pts[i], w) < tol) return { kind: 'vertex', id: r.id, idx: i };
-  for (const r of plan.rooms) if (Math.abs(w.x - r.label.x) < 45 / view2.s && Math.abs(w.y - r.label.y) < 15 / view2.s) return { kind: 'label', id: r.id };
+  for (const r of plan.rooms) if (r.nameVis !== false && Math.abs(w.x - r.label.x) < 45 / view2.s && Math.abs(w.y - r.label.y) < 15 / view2.s) return { kind: 'label', id: r.id };
   for (let i = plan.furn.length - 1; i >= 0; i--) if (inFurn(plan.furn[i], w)) return { kind: 'furn', id: plan.furn[i].id };
   for (const r of plan.rooms) for (let k = 0; k < r.openings.length; k++) { const sg = openingSeg(r, r.openings[k]); if (distSeg(w, sg.p1, sg.p2) < 6 / view2.s) return { kind: 'opening', id: r.id, idx: k }; }
   for (const s of plan.sketches) if (distSeg(w, s.a, s.b) < 6 / view2.s) return { kind: 'sketch', id: s.id };
@@ -1291,17 +1643,19 @@ function snapSketch(w) {
   return w;
 }
 function mpos2(e) { const r = pc.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
-pc.addEventListener('contextmenu', e => { e.preventDefault(); if (tool2 === 'sketch') sketchStart = null; });
+pc.addEventListener('contextmenu', e => { e.preventDefault(); sketchStart = null; });
 pc.addEventListener('pointerdown', e => {
   pc.setPointerCapture(e.pointerId);
   const m = mpos2(e), w = toW(m); mouse2 = m;
   if (e.button === 1 || e.button === 2 || keys2.has(' ')) { drag2 = { type: 'pan', sx: m.x, sy: m.y, ox: view2.ox, oy: view2.oy }; return; }
   if (e.button !== 0) return;
   if (tool2 === 'erase') { eraseAt(w); return; }
-  if (tool2 === 'sketch') {
+  if (tool2 === 'door' || tool2 === 'window' || tool2 === 'missing') { placeOpening(tool2, w); return; }
+  if (tool2 === 'box') { boxDrag = { a: { ...w }, b: { ...w } }; return; }
+  if (tool2 === 'sketch' || tool2 === 'lines') {
     const p = snapSketch(w);
     if (!sketchStart) sketchStart = p;
-    else if (dist(sketchStart, p) > 0.02) { pushPlan(); plan.sketches.push({ id: uid(), a: { ...sketchStart }, b: { ...p }, type: 3 }); sketchStart = p; }
+    else if (dist(sketchStart, p) > 0.02) { pushPlan(); plan.sketches.push({ id: uid(), a: { ...sketchStart }, b: { ...p }, type: tool2 === 'lines' ? 1 : 3 }); sketchStart = p; }
     return;
   }
   const h = hit2(w);
@@ -1322,6 +1676,7 @@ pc.addEventListener('pointerdown', e => {
 });
 pc.addEventListener('pointermove', e => {
   const m = mpos2(e), w = toW(m); mouse2 = m;
+  if (boxDrag) { boxDrag.b = { ...w }; return; }
   const d = drag2; if (!d) return;
   if (d.type === 'pan') { view2.ox = d.ox + m.x - d.sx; view2.oy = d.oy + m.y - d.sy; return; }
   d.moved = true;
@@ -1333,7 +1688,7 @@ pc.addEventListener('pointermove', e => {
       const stat = plan.rooms.filter(r => !d.rooms.includes(r)).flatMap(r => r.pts);
       const s = snapMove(mov, stat, tol); dx += s.dx; dy += s.dy; guides2 = s.g;
     }
-    d.rooms.forEach((r, i) => { const o = d.orig[i]; r.pts = o.pts.map(p => ({ x: p.x + dx, y: p.y + dy })); r.cam = { x: o.cam.x + dx, y: o.cam.y + dy }; r.label = { x: o.label.x + dx, y: o.label.y + dy }; });
+    d.rooms.forEach((r, i) => { const o = d.orig[i]; r.pts = o.pts.map(p => ({ x: p.x + dx, y: p.y + dy })); r.cam = o.cam ? { x: o.cam.x + dx, y: o.cam.y + dy } : null; r.label = { x: o.label.x + dx, y: o.label.y + dy }; });
     d.furn.forEach((f, i) => { f.x = d.furnOrig[i].x + dx; f.y = d.furnOrig[i].y + dy; });
     d.sk.forEach((s, i) => { s.a = { x: d.skOrig[i].a.x + dx, y: d.skOrig[i].a.y + dy }; s.b = { x: d.skOrig[i].b.x + dx, y: d.skOrig[i].b.y + dy }; });
   } else if (d.type === 'vertex') {
@@ -1354,6 +1709,16 @@ pc.addEventListener('pointermove', e => {
   else if (d.type === 'resize') { const l = furnLocal(d.f, w); d.f.w = Math.max(.15, 2 * Math.abs(l.x)); d.f.h = Math.max(.15, 2 * Math.abs(l.y)); renderPlanPanel(); }
 });
 pc.addEventListener('pointerup', () => {
+  if (boxDrag) {
+    const { a, b } = boxDrag; boxDrag = null;
+    if (Math.abs(a.x - b.x) > .3 && Math.abs(a.y - b.y) > .3) {
+      const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y);
+      const pts = [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
+      pushPlan(); const r = { id: uid(), camId: null, name: 'Room', type: 'usual', nameVis: true, measVis: false, rot: 0, pts, walls: [3, 3, 3, 3], cam: null, label: centroid(pts), openings: [] };
+      plan.rooms.push(r); sel2 = { kind: 'room', id: r.id }; setTool2('select'); renderPlanPanel();
+    }
+    return;
+  }
   const d = drag2; drag2 = null; guides2 = [];
   if (!d || d.type === 'pan') return;
   if (d.moved) {
@@ -1367,7 +1732,7 @@ pc.addEventListener('pointerup', () => {
 });
 pc.addEventListener('dblclick', e => {
   const w = toW(mpos2(e));
-  if (tool2 === 'sketch') { sketchStart = null; return; }
+  if (tool2 === 'sketch' || tool2 === 'lines') { sketchStart = null; return; }
   const h = hit2(w);
   if (h && h.kind === 'vertex') { pushPlan(); removeVertex2(roomById(h.id), h.idx); toast('Đã xoá điểm thừa'); renderPlanPanel(); }
 });
@@ -1401,7 +1766,7 @@ function rotateSel() {
   const rooms = cluster(r), all = rooms.flatMap(x => x.pts);
   const c = { x: (Math.min(...all.map(p => p.x)) + Math.max(...all.map(p => p.x))) / 2, y: (Math.min(...all.map(p => p.y)) + Math.max(...all.map(p => p.y))) / 2 };
   const furn = plan.furn.filter(f => insideAny(rooms, f)), sk = plan.sketches.filter(s => insideAny(rooms, s.a) && insideAny(rooms, s.b));
-  rooms.forEach(x => { x.pts = x.pts.map(p => rot(p, c)); x.cam = rot(x.cam, c); x.label = rot(x.label, c); x.rot = (x.rot + 1) % 4; });
+  rooms.forEach(x => { x.pts = x.pts.map(p => rot(p, c)); x.cam = x.cam ? rot(x.cam, c) : null; x.label = rot(x.label, c); x.rot = (x.rot + 1) % 4; });
   furn.forEach(f => { const p = rot(f, c); f.x = p.x; f.y = p.y; f.rot = (f.rot + 90) % 360; });
   sk.forEach(s => { s.a = rot(s.a, c); s.b = rot(s.b, c); });
 }
@@ -1421,44 +1786,131 @@ function fitView() {
   view2.s = clamp(Math.min((W - 280) / (x1 - x0 + 1), (H - 120) / (y1 - y0 + 1)), 8, 200);
   view2.ox = W / 2 + 60 - (x0 + x1) / 2 * view2.s; view2.oy = H / 2 - (y0 + y1) / 2 * view2.s;
 }
-function setTool2(t) { tool2 = t; sketchStart = null; document.querySelectorAll('[data-t2]').forEach(b => b.classList.toggle('on', b.dataset.t2 === t)); pc.style.cursor = t === 'erase' ? 'not-allowed' : t === 'sketch' ? 'crosshair' : 'default'; }
+function setTool2(t) {
+  tool2 = t; sketchStart = null; boxDrag = null;
+  document.querySelectorAll('[data-t2]').forEach(b => b.classList.toggle('on', b.dataset.t2 === t));
+  pc.style.cursor = t === 'erase' ? 'not-allowed' : t === 'select' ? 'default' : 'crosshair';
+}
 document.querySelectorAll('[data-t2]').forEach(b => b.onclick = () => setTool2(b.dataset.t2));
-const fs = $('#furnSel');
-Object.entries(FURN_DEF).forEach(([k, v]) => fs.insertAdjacentHTML('beforeend', `<option value="${k}">${v[0]}</option>`));
-fs.onchange = () => {
-  const k = fs.value; fs.value = ''; if (!k) return;
-  const c = toW({ x: pc.clientWidth / 2, y: pc.clientHeight / 2 }), [, w, h] = FURN_DEF[k];
-  pushPlan(); const f = { id: uid(), kind: k, x: c.x, y: c.y, w, h, rot: 0 }; plan.furn.push(f);
-  sel2 = { kind: 'furn', id: f.id }; setTool2('select'); renderPlanPanel();
-};
+$('#tRotate').onclick = () => { rotateSel(); renderPlanPanel(); };
+$('#tCollapse').onclick = () => $('#toolbar2').classList.toggle('collapsed');
 
+// ---- bảng thiết bị (dải biểu tượng bên trái) ----
+const PALETTES = {
+  stairs: ['Stairs', [['stairs', 'Stairs']]],
+  bath: ['Bathroom', [['bath', 'Bath'], ['bathcorner', 'Bath corner'], ['toilet', 'Toilet'], ['urinal', 'Urinal'], ['sink', 'Sink'], ['shower', 'Shower'], ['showersq', 'Shower square'], ['washer', 'Wash. machine']]],
+  kitchen: ['Kitchen', [['stove', 'Stove'], ['ksink', 'Kitchen sink'], ['fridge', 'Fridge'], ['dishwasher', 'Dishwasher']]],
+};
+function furnIcon(kind) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 80; const g = cv.getContext('2d');
+  const [, w, h] = FURN_DEF[kind], k = 56 / Math.max(w, h);
+  g.translate(40, 40); furnShape(g, kind, w * k, h * k, k, '#444', '#fff');
+  return cv.toDataURL();
+}
+let palOpen = null;
+function openPalette(key) {
+  const el = $('#palette');
+  palOpen = palOpen === key ? null : key;
+  document.querySelectorAll('[data-pal]').forEach(b => b.classList.toggle('on', b.dataset.pal === palOpen));
+  if (!palOpen) { el.classList.remove('on'); return; }
+  const [title, items] = PALETTES[key];
+  el.innerHTML = `<div class="pttl">${title}</div><div class="pgrid">${items.map(([k, t]) => `<div class="pit" data-fk="${k}"><img src="${furnIcon(k)}" width="40" height="40" alt="">${t}</div>`).join('')}</div>`;
+  el.classList.add('on');
+  el.querySelectorAll('[data-fk]').forEach(x => x.onclick = () => {
+    const k = x.dataset.fk, c = toW({ x: pc.clientWidth / 2, y: pc.clientHeight / 2 }), [, w, h] = FURN_DEF[k];
+    pushPlan(); const f = { id: uid(), kind: k, x: c.x, y: c.y, w, h, rot: 0 }; plan.furn.push(f);
+    sel2 = { kind: 'furn', id: f.id }; setTool2('select'); openPalette(key); renderPlanPanel();
+  });
+}
+document.querySelectorAll('[data-pal]').forEach(b => b.onclick = () => openPalette(b.dataset.pal));
+
+// ---- đặt cửa / cửa sổ / tường khuyết trực tiếp ở 2D ----
+function placeOpening(type, w) {
+  let best = null;
+  for (const r of plan.rooms) for (let i = 0; i < r.pts.length; i++) {
+    const [a, b] = edgePts(r, i), d = distSeg(w, a, b);
+    if (d < 10 / view2.s && (!best || d < best.d)) best = { r, i, d };
+  }
+  if (!best) return toast('Click lên một đoạn tường');
+  const { r, i } = best, [a, b] = edgePts(r, i), L = dist(a, b);
+  const t = ((w.x - a.x) * (b.x - a.x) + (w.y - a.y) * (b.y - a.y)) / L, width = Math.min(L, { door: .9, window: 1.2, missing: 1 }[type]);
+  const u1 = clamp(t - width / 2, 0, L - width);
+  pushPlan();
+  r.openings.push({ edge: i, u1, u2: u1 + width, type, bottom: type === 'window' ? .9 : 0, top: type === 'missing' ? null : 2.1, double: false, kind: type === 'door' ? 'swing' : null, swing: 'in', hinge: 'left', front: false });
+  sel2 = { kind: 'opening', id: r.id, idx: r.openings.length - 1 }; setTool2('select'); renderPlanPanel();
+}
+
+// ---- panel bên trái (Room / Wall / Missing wall / Door / Window / Sketch) ----
+const fmtC = v => v.toFixed(2).replace('.', ',');
 function renderPlanPanel() {
   const el = $('#planPanel'), h = sel2, r = h && h.id ? roomById(h.id) : null;
-  const typeBtns = cur => `<div class="seg">${[1, 2, 3, 4, 5].map(t => `<button class="btn small ${cur === t ? 'on' : ''}" data-wt="${t}">${WALL_NAME[t]}</button>`).join('')}</div>`;
+  const seg = (attr, cur, opts) => `<div class="dseg">${opts.map(([v, t]) => `<button data-${attr}="${v}" class="${String(cur) === String(v) ? 'on' : ''}">${t}</button>`).join('')}</div>`;
   let html = '';
   if (h && (h.kind === 'room' || h.kind === 'label') && r) {
-    html = `<h3>Room</h3><div class="row"><label>Loại phòng</label><select id="rType">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}" ${k === r.type ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`;
-  } else if (h && h.kind === 'wall' && r) {
-    html = `<h3>Wall</h3>${typeBtns(r.walls[h.edge])}`;
-  } else if (h && h.kind === 'sketch') {
-    const sk = plan.sketches.find(x => x.id === h.id);
-    if (sk) html = `<h3>Sketch</h3>${typeBtns(sk.type)}`;
+    const cm = r.camId && cams.find(x => x.id === r.camId);
+    html = `<div class="dcard"><div class="dttl"><span>⠿</span>Room</div>
+      <div class="dlab">Room name</div><input class="dinp" id="rName" value="${(r.name || '').replace(/"/g, '&quot;')}">
+      <div class="dlab">Type</div>${seg('rt', r.type === 'balcony' ? 'balcony' : 'usual', [['usual', 'Usual Room'], ['balcony', 'Balcony']])}
+      <div class="dlab">Name visibility</div>${seg('nv', r.nameVis === false ? 0 : 1, [[1, 'Visible'], [0, 'Not visible']])}
+      <div class="dlab">Measurements</div>${seg('mv', r.measVis ? 1 : 0, [[1, 'Visible'], [0, 'Not visible']])}
+      <button class="dbtn" id="setMeas">📏 Set measurements</button>
+      ${cm ? `<div class="dcam"><span class="nm" id="goCam" title="Mở camera này ở Roombox">📹 ${cm.name}</span><span class="act"><b id="camOk">✓</b><b id="camX">✕</b></span></div>` : ''}</div>`;
+  } else if (h && (h.kind === 'wall' && r || h.kind === 'sketch')) {
+    const sk = h.kind === 'sketch' ? plan.sketches.find(x => x.id === h.id) : null;
+    const t = sk ? sk.type : r.walls[h.edge], [a, b] = sk ? [sk.a, sk.b] : edgePts(r, h.edge), L = dist(a, b);
+    if (t === 1) {
+      html = `<div class="dcard"><div class="dttl"><span>⠿</span>Missing wall</div>
+        <div class="dlab">Height</div><div class="dunit"><input disabled value="${fmtC(2)}"><span>m</span></div>
+        <div class="dlab">Length</div><div class="dunit"><input disabled value="${fmtC(L)}"><span>m</span></div>
+        <div class="dlab">Thickness Type</div>${seg('wt', t, [[2, 'Thin'], [3, 'Normal'], [4, 'Thick'], [5, 'Custom']])}</div>`;
+    } else {
+      const th = sk ? (t === 5 ? .15 : WALL_W[t]) : wallThick(r, h.edge);
+      html = `<div class="dcard"><div class="dttl"><span>⠿</span><span class="grow">${sk ? 'Sketch' : 'Wall'}</span><span title="Hiển thị">👁</span></div>
+        <div class="dlab">Thickness Type</div>${seg('wt', t, [[2, 'Thin'], [3, 'Normal'], [4, 'Thick'], [5, 'Custom']])}
+        <div class="dlab">Thickness</div><div class="dunit"><input id="wThick" ${t === 5 && !sk ? '' : 'disabled'} value="${Math.round(th * 100)}"><span>cm</span></div>
+        <div class="d2col"><div><div class="dlab">First-side Length</div><div class="dunit"><input disabled value="${fmtC(L)}"><span>m</span></div></div>
+        <div><div class="dlab">Second-side Length</div><div class="dunit"><input disabled value="${fmtC(L + 2 * th)}"><span>m</span></div></div></div>
+        <div class="dlab">Wall type</div><button class="dbtn" style="margin-top:0" id="curved">Convert to curved wall</button></div>`;
+    }
   } else if (h && h.kind === 'opening' && r && r.openings[h.idx]) {
-    const o = r.openings[h.idx];
-    const seg = (key, opts) => `<div class="seg">${opts.map(([v, t]) => `<button class="btn small ${String(o[key]) === v ? 'on' : ''}" data-k="${key}" data-v="${v}">${t}</button>`).join('')}</div>`;
-    html = `<h3>${OPEN_NAME[o.type]}</h3>
-      <div class="row"><label>Loại</label>${seg('type', [['door', 'Cửa đi'], ['window', 'Cửa sổ'], ['missing', 'Tường khuyết']])}</div>
-      ${o.type === 'door' ? `<div class="row"><label>Loại cửa</label>${seg('double', [['false', 'Single'], ['true', 'Double']])}</div>
-      <div class="row"><label>Chiều mở</label>${seg('swing', [['in', 'Đẩy'], ['out', 'Kéo']])}</div>
-      <div class="row"><label>Bản lề</label>${seg('hinge', [['left', 'Trái'], ['right', 'Phải']])}</div>
-      <div class="row"><label>Front door</label>${seg('front', [['false', 'Không'], ['true', 'Có']])}</div>` : ''}`;
-    el.innerHTML = html; el.classList.remove('hidden');
-    el.querySelectorAll('[data-k]').forEach(b2 => b2.onclick = () => { pushPlan(); const k = b2.dataset.k, v = b2.dataset.v; o[k] = v === 'true' ? true : v === 'false' ? false : v; renderPlanPanel(); });
-    return;
+    const o = r.openings[h.idx], L = o.u2 - o.u1;
+    if (o.type === 'missing') html = `<div class="dcard"><div class="dttl"><span>⠿</span>Missing wall</div>
+      <div class="dlab">Height</div><div class="dunit"><input id="oH" value="${fmtC(o.top == null ? 2 : o.top)}"><span>m</span></div>
+      <div class="dlab">Length</div><div class="dunit"><input disabled value="${fmtC(L)}"><span>m</span></div></div>`;
+    else if (o.type === 'window') html = `<div class="dcard"><div class="dttl"><span>⠿</span>Window</div>
+      <div class="dlab">Length</div><div class="dunit"><input disabled value="${fmtC(L)}"><span>m</span></div></div>`;
+    else html = `<div class="dcard"><div class="dttl"><span>⠿</span>Door</div>
+      <div class="dlab">Type</div><select class="dinp" id="oKind">${KINDS.map(([k, t]) => `<option value="${k}" ${o.kind === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
+      <div class="dlab">Double</div>${seg('od', o.double ? 1 : 0, [[0, 'Single'], [1, 'Double']])}
+      <div class="dswing"><button data-osw="in" class="${o.swing === 'in' ? 'on' : ''}">︿ Push</button>
+        <div class="mid"><button data-ohg="left" class="${o.hinge === 'left' ? 'on' : ''}">‹ Left</button><span class="dico big ${o.double ? 'dbl' : ''}"></span><button data-ohg="right" class="${o.hinge === 'right' ? 'on' : ''}">Right ›</button></div>
+        <button data-osw="out" class="${o.swing === 'out' ? 'on' : ''}">Pull ﹀</button></div>
+      <div class="dlab">Length</div><div class="dunit"><input disabled value="${fmtC(L)}"><span>m</span></div></div>`;
   }
   el.innerHTML = html; el.classList.toggle('hidden', !html);
-  const rt = $('#rType'); if (rt) rt.onchange = e => { pushPlan(); r.type = e.target.value; renderPlanPanel(); };
-  el.querySelectorAll('[data-wt]').forEach(b2 => b2.onclick = () => setWallType(+b2.dataset.wt));
+  if (!html) return;
+  const q = s => el.querySelector(s), all = (s, f) => el.querySelectorAll(s).forEach(x => x.onclick = () => f(x));
+  if (r && (h.kind === 'room' || h.kind === 'label')) {
+    q('#rName').onchange = e => { pushPlan(); r.name = e.target.value.trim(); };
+    all('[data-rt]', x => { pushPlan(); r.type = x.dataset.rt; renderPlanPanel(); });
+    all('[data-nv]', x => { pushPlan(); r.nameVis = x.dataset.nv === '1'; renderPlanPanel(); });
+    all('[data-mv]', x => { pushPlan(); r.measVis = x.dataset.mv === '1'; renderPlanPanel(); });
+    q('#setMeas').onclick = () => toast('Set measurements: không dùng trong bài test');
+    if (q('#goCam')) q('#goCam').onclick = () => { setTab('rb'); selectCam(cams.find(x => x.id === r.camId)); };
+    if (q('#camOk')) q('#camOk').onclick = () => toast('Camera đã gắn với phòng này');
+    if (q('#camX')) q('#camX').onclick = () => toast('Bỏ gắn camera: không dùng trong bài test');
+  }
+  all('[data-wt]', x => setWallType(+x.dataset.wt));
+  if (q('#wThick')) q('#wThick').onchange = e => { pushPlan(); r.thick = r.thick || []; r.thick[h.edge] = clamp(parseFloat(e.target.value) || 15, 2, 60); renderPlanPanel(); };
+  if (q('#curved')) q('#curved').onclick = () => toast('Convert to curved wall: không dùng trong bài test');
+  if (h.kind === 'opening') {
+    const o = r.openings[h.idx];
+    if (q('#oH')) q('#oH').onchange = e => { pushPlan(); o.top = parseFloat(e.target.value.replace(',', '.')) || null; renderPlanPanel(); };
+    if (q('#oKind')) q('#oKind').onchange = e => { pushPlan(); o.kind = e.target.value; renderPlanPanel(); };
+    all('[data-od]', x => { pushPlan(); o.double = x.dataset.od === '1'; renderPlanPanel(); });
+    all('[data-osw]', x => { pushPlan(); o.swing = x.dataset.osw; renderPlanPanel(); });
+    all('[data-ohg]', x => { pushPlan(); o.hinge = x.dataset.ohg; renderPlanPanel(); });
+  }
 }
 function planKey(e, k) {
   if (e.ctrlKey && k === 'z') { e.preventDefault(); e.shiftKey ? redo2() : undo2(); return; }
@@ -1466,13 +1918,52 @@ function planKey(e, k) {
   if (e.ctrlKey) return;
   switch (k) {
     case 'v': setTool2('select'); break;
+    case 's': setTool2('sketch'); break;
+    case 'l': setTool2('lines'); break;
     case 'e': setTool2('erase'); break;
+    case 'd': setTool2('door'); break;
+    case 'w': setTool2('window'); break;
+    case 'b': setTool2('box'); break;
+    case 'm': setTool2('missing'); break;
     case 'r': rotateSel(); renderPlanPanel(); break;
     case '1': case '2': case '3': case '4': case '5': setWallType(+k); break;
     case 'delete': case 'backspace': if (sel2) { pushPlan(); if (!deleteHit(sel2)) planHist.pop(); } break;
     case 'escape': sel2 = null; sketchStart = null; setTool2('select'); renderPlanPanel(); break;
     case ' ': e.preventDefault(); break;
   }
+}
+
+// ---- khung xem ảnh 360° (Single shot / 360° view) ----
+const pvRenderer = new THREE.WebGLRenderer({ antialias: true });
+pvRenderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+$('#pvBody').prepend(pvRenderer.domElement);
+const pvCam = new THREE.PerspectiveCamera(75, 1.6, .02, 500);
+document.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => { pvMode = b.dataset.pv; document.querySelectorAll('[data-pv]').forEach(x => x.classList.toggle('on', x === b)); });
+$('#pvPop').onclick = () => { const c = cams.find(x => x.id === pvCamId); if (c) { setTab('rb'); selectCam(c); } };
+let pvDrag = null;
+pvRenderer.domElement.addEventListener('pointerdown', e => { pvRenderer.domElement.setPointerCapture(e.pointerId); pvDrag = { x: e.clientX, y: e.clientY }; });
+pvRenderer.domElement.addEventListener('pointermove', e => {
+  if (!pvDrag) return; const c = cams.find(x => x.id === pvCamId); if (!c) return;
+  const k = pvCam.fov * DEG / (pvRenderer.domElement.clientHeight || 300);
+  c.yaw += (e.clientX - pvDrag.x) * k; c.pitch = clamp(c.pitch + (e.clientY - pvDrag.y) * k, -1.5, 1.5); pvDrag = { x: e.clientX, y: e.clientY };
+});
+pvRenderer.domElement.addEventListener('pointerup', () => { pvDrag = null; });
+function pvFrame() {
+  const room = sel2 && sel2.id ? roomById(sel2.id) : null;
+  let c = room && room.camId ? cams.find(x => x.id === room.camId) : null;
+  if (!c) c = cams.find(x => x.id === pvCamId && plan.rooms.some(r => r.camId === x.id)) || cams.find(x => plan.rooms.some(r => r.camId === x.id));
+  $('#pvEmpty').style.display = c ? 'none' : 'grid';
+  if (!c) { pvCamId = null; return; }
+  pvCamId = c.id;
+  const body = $('#pvBody'), W = body.clientWidth, H = body.clientHeight; if (!W || !H) return;
+  const cv = pvRenderer.domElement; if (cv.width !== Math.floor(W * pvRenderer.getPixelRatio())) { pvRenderer.setSize(W, H, false); cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
+  const prev = rb.cam, prevHover = rb.hover; rb.cam = c; rb.hover = { guides: [] }; lblI = 0; buildOverlay(); rb.cam = prev; rb.hover = prevHover;
+  for (const el of lblPool) el.style.display = 'none';
+  world.visible = !c.isPano; panoMesh.visible = !!c.pano;
+  if (c.pano) { panoMesh.material.map = c.pano; panoMesh.material.needsUpdate = true; panoMesh.position.set(c.pos.x, c.h, c.pos.y); }
+  pvCam.position.set(c.pos.x, c.h, c.pos.y); pvCam.rotation.set(c.pitch, c.yaw, 0, 'YXZ');
+  pvCam.fov = pvMode === 'single' ? 70 : 110; pvCam.aspect = W / H; pvCam.updateProjectionMatrix();
+  pvRenderer.render(scene, pvCam);
 }
 
 /* =====================================================================
@@ -1507,13 +1998,13 @@ function runCheck() {
     const c = cams.find(x => x.id === r.camId);
     if (labelBad(r)) add(false, `${roomName(r)} (${r.camId.toUpperCase()}): tên phòng đè lên camera/thiết bị`);
     const gt = c && gtOf(c);
-    if (gt && gt.type) { const g = gt; add(r.type === g.type, `${r.camId.toUpperCase()}: loại phòng “${TYPES[r.type]}”${r.type === g.type ? '' : ' – chưa đúng'}`); }
+    if (gt) { const want = gt.type === 'balcony' ? 'balcony' : 'usual'; add(r.type === want, `${roomName(r)}: Type “${r.type === 'balcony' ? 'Balcony' : 'Usual Room'}”${r.type === want ? '' : ' – cần là ' + (want === 'balcony' ? 'Balcony' : 'Usual Room')}`); }
     if (c && c.box.openings.length !== r.openings.length) add(false, `${r.camId.toUpperCase()}: số cửa ở 2D (${r.openings.length}) khác Roombox (${c.box.openings.length}) – cần đồng bộ`);
   });
   const balc = plan.rooms.find(r => { const c = cams.find(x => x.id === r.camId); return c && c.gt === 'balcony'; });
   if (balc) add(balc.walls.filter(t => t === 2).length >= 3, 'Ban công: lan can đổi sang tường mỏng Thin (phím 2)');
   const bath = plan.rooms.find(r => { const c = cams.find(x => x.id === r.camId); return c && c.gt === 'bath'; });
-  if (bath) add(plan.furn.some(f => f.kind === 'bathtub' && pointInPoly(f, bath.pts)), 'Phòng tắm: đã thêm bồn tắm');
+  if (bath) add(plan.furn.some(f => (f.kind === 'bath' || f.kind === 'bathtub') && pointInPoly(f, bath.pts)), 'Phòng tắm: đã thêm bồn tắm');
   if (bath) add(plan.furn.some(f => f.kind === 'toilet' && pointInPoly(f, bath.pts)), 'Phòng tắm: đã thêm bồn cầu');
   if (bath) add(plan.sketches.some(s => s.type === 1 && pointInPoly(s.a, bath.pts)), 'Phòng tắm: viền bồn tắm vẽ bằng Sketch và chuyển thành tường khuyết');
   // lắp ghép
@@ -1594,6 +2085,7 @@ function setTab(t) {
   activeTab = t;
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   $('#viewRb').classList.toggle('on', t === 'rb'); $('#viewPlan').classList.toggle('on', t === 'plan');
+  document.body.classList.toggle('tab-rb', t === 'rb'); document.body.classList.toggle('tab-plan', t === 'plan'); updateChrome();
   rb.keys.clear(); keys2.clear();
   if (t === 'plan') renderPlanPanel();
 }
@@ -1625,9 +2117,43 @@ addEventListener('blur', () => { rb.keys.clear(); keys2.clear(); rb.mod = { alt:
 
 function loop() {
   if (activeTab === 'rb') rbFrame();
-  else draw2D();
+  else { draw2D(); pvFrame(); }
   requestAnimationFrame(loop);
 }
+// ---- các nút trên thanh trên / dưới ----
+document.querySelectorAll('[data-pitch]').forEach(x => x.onclick = () => {
+  const c = rb.cam, k = x.dataset.pitch;
+  c.pitch = k === 'reset' ? 0 : clamp(c.pitch + (k === 'up' ? .2 : -.2), -1.5, 1.5);
+});
+const stepCam = d => selectCam(cams[(cams.indexOf(rb.cam) + d + cams.length) % cams.length]);
+$('#prevCam').onclick = () => stepCam(-1);
+$('#nextCam').onclick = () => stepCam(1);
+$('#camTab').onclick = () => $('#camList').classList.toggle('hidden');
+$('#btnLayers').onclick = () => toast('Layers: không dùng trong bài test');
+$('#btnKeys').onclick = () => $('#helpModal').classList.add('on');
+$('#btnDownload').onclick = () => { const prev = sel2; sel2 = null; draw2D(); pc.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'floorplan.png'; a.click(); }); sel2 = prev; };
+$('#btnSavePlan').onclick = () => { saveLocal(); toast('Đã lưu'); };
+$('#btnEye').onclick = () => { plan.hideNames = !plan.hideNames; toast(plan.hideNames ? 'Ẩn tên phòng' : 'Hiện tên phòng'); };
+
+// ảnh thu nhỏ cho camera của căn hộ mẫu (render 1 lần lúc khởi động)
+function makeThumbs() {
+  const rt = new THREE.WebGLRenderTarget(256, 128); rt.texture.colorSpace = THREE.SRGBColorSpace;
+  const cam = new THREE.PerspectiveCamera(110, 2, .02, 500), buf = new Uint8Array(256 * 128 * 4);
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const g = cv.getContext('2d');
+  const hidden = [ovFill, ovLines, ovDash, ovPts]; hidden.forEach(o => o.visible = false);
+  const wasPano = panoMesh.visible; panoMesh.visible = false; world.visible = true;
+  for (const c of cams) {
+    if (c.isPano) continue;
+    cam.position.set(c.pos.x, c.h, c.pos.y); cam.rotation.set(-.15, c.yaw, 0, 'YXZ'); cam.updateMatrixWorld();
+    renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.readRenderTargetPixels(rt, 0, 0, 256, 128, buf);
+    const img = g.createImageData(256, 128);
+    for (let y = 0; y < 128; y++) img.data.set(buf.subarray((127 - y) * 1024, (128 - y) * 1024), y * 1024);
+    g.putImageData(img, 0, 0); c.thumb = cv.toDataURL('image/jpeg', .8);
+  }
+  renderer.setRenderTarget(null); hidden.forEach(o => o.visible = true); panoMesh.visible = wasPano; rt.dispose();
+}
+try { makeThumbs(); } catch (e) { console.warn('thumbs', e); }
+
 // khôi phục bài làm đã tự lưu (ảnh 360° không lưu được, cần gán lại)
 try { const saved = localStorage.getItem(LS_KEY); if (saved) restore(JSON.parse(saved)); } catch (e) { console.warn('Không khôi phục được bài làm:', e); }
 changed();
