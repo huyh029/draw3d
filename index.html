@@ -62,21 +62,17 @@ kbd{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--lin
 .lbl.warn{background:#d98b00}
 .lbl.bad{background:#d23b3f}
 .lbl.op{background:rgba(255,140,30,.9)}
-#banner{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(10,14,22,.82);color:#fff;padding:7px 14px;border-radius:8px;font-weight:600;pointer-events:none;display:none;white-space:nowrap}
 #magBox{position:absolute;right:16px;bottom:16px;width:180px;height:180px;border:2px solid #fff;border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.5);pointer-events:none}
 #magBox::before,#magBox::after{content:"";position:absolute;background:rgba(255,60,60,.9)}
 #magBox::before{left:50%;top:30%;bottom:30%;width:1px}
 #magBox::after{top:50%;left:30%;right:30%;height:1px}
-#magBtn{position:absolute;right:16px;bottom:204px}
-#rbHint{position:absolute;left:12px;bottom:12px;background:rgba(10,14,22,.78);color:#dfe3ec;padding:8px 11px;border-radius:8px;font-size:12px;line-height:1.7;max-width:430px}
-#rbHint kbd{background:#2a2f3a;border-color:#465063;color:#fff}
 .tool2{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
 .tool2 .btn{text-align:left}
 .tool2 .sepl{height:1px;background:var(--line);margin:3px 0}
-#planHint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:6px 12px;border-radius:8px;color:var(--muted);font-size:12px;white-space:nowrap}
-#menuExport{position:absolute;right:12px;top:52px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.15);display:none;z-index:20;overflow:hidden}
-#menuExport button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 14px;cursor:pointer}
-#menuExport button:hover{background:var(--panel2)}
+#menuExport{right:12px}
+.dropmenu{position:absolute;right:12px;top:52px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.15);display:none;z-index:20;overflow:hidden}
+#menuExport button,.dropmenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 14px;cursor:pointer}
+#menuExport button:hover,.dropmenu button:hover{background:var(--panel2)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50}
 .modal.on{display:flex}
 .modal .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;max-width:860px;width:calc(100% - 32px);max-height:calc(100% - 40px);overflow:auto;padding:20px 22px}
@@ -89,6 +85,11 @@ kbd{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--lin
 .chk{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
 .chk b{width:18px;flex:none}
 .chk.ok b{color:var(--ok)} .chk.bad b{color:var(--bad)}
+.dropmenu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.dropmenu .mhead{padding:8px 14px 4px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.mwTools{position:absolute;top:12px;right:12px;display:none;gap:4px;background:rgba(10,14,22,.8);padding:6px;border-radius:8px}
+.mwTools .btn{background:#2a2f3a;border-color:#465063;color:#fff;font-size:15px}
+.panel.hidden{display:none}
 #toast{position:fixed;left:50%;top:62px;transform:translateX(-50%);background:#20242e;color:#fff;padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
 #toast.on{opacity:1}
 </style>
@@ -99,19 +100,28 @@ kbd{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--lin
   <div class="tabs">
     <button data-tab="rb" class="on">Roombox</button>
     <button data-tab="plan">2D</button>
-    <button data-tab="d3">3D</button>
   </div>
   <div class="spacer"></div>
-  <button class="btn" id="btnNew" title="Xoá bài làm, bắt đầu lại">🆕 Làm lại</button>
-  <button class="btn" id="btnOpen" title="Mở file bài làm .json">📂 Mở bài</button>
-  <button class="btn" id="btnSave" title="Lưu bài làm ra file .json (bài cũng tự lưu trong trình duyệt)">💾 Lưu bài</button>
-  <button class="btn" id="btnHelp">❔ Hướng dẫn</button>
-  <button class="btn" id="btnCheck">✅ Kiểm tra bài</button>
+  <button class="btn" id="btnPractice" title="Công cụ luyện tập – không có trong app thật">🎓 Luyện tập ▾</button>
   <button class="btn primary" id="btnExport">Export to 2D ▾</button>
 </header>
-<div id="menuExport">
+<div id="menuExport" class="dropmenu">
   <button data-exp="all">All cameras separately</button>
   <button data-exp="current">Current camera</button>
+</div>
+<div id="menuPractice" class="dropmenu" style="right:150px">
+  <div class="mhead">Chỉ để luyện tập – app thật không có</div>
+  <button id="btnZind">🏠 Mở bộ ảnh 360° thật (ZInD)…</button>
+  <button id="btnSample">🧪 Dùng căn hộ mẫu 3D</button>
+  <button id="btnAddPano">🖼 Thêm ảnh 360° của bạn…</button>
+  <hr>
+  <button id="btnCheck">✅ Kiểm tra bài</button>
+  <button id="btnHelp">❔ Hướng dẫn phím tắt &amp; quy trình</button>
+  <button id="btnUnit">📏 Đơn vị: m</button>
+  <hr>
+  <button id="btnSave">💾 Lưu bài ra file…</button>
+  <button id="btnOpen">📂 Mở bài từ file…</button>
+  <button id="btnNew">🆕 Làm lại từ đầu</button>
 </div>
 
 <main>
@@ -120,14 +130,13 @@ kbd{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--lin
     <aside class="side" id="camList"></aside>
     <div class="stage" id="rbStage">
       <div id="rbLabels"></div>
-      <div id="banner"></div>
-      <div id="rbHint">
-        <kbd>Alt</kbd>+click: chấm góc sàn · kéo góc · bật/tắt khoá 90°&nbsp; <kbd>Shift</kbd>+click: extrusion<br>
-        <kbd>X</kbd>+kéo: trần · kéo điểm/cạnh xanh lá: trần dốc · <kbd>R</kbd>+click: thước · <kbd>Shift</kbd><kbd>R</kbd>+click: xoá thước<br>
-        <kbd>D</kbd> cửa đi · <kbd>W</kbd> cửa sổ · <kbd>M</kbd>/<kbd>A</kbd> tường khuyết · <kbd>1</kbd> đổi loại · <kbd>E</kbd>+click: xoá<br>
-        <kbd>Tab</kbd> camera · <kbd>S</kbd> AI Suggest · <kbd>Enter</kbd> khép phòng · <kbd>Ctrl Z</kbd>/<kbd>Ctrl Shift Z</kbd>
+      <div id="mwTools" class="mwTools">
+        <button class="btn small" data-st="start" title="Kéo về đầu tường">⇤</button>
+        <button class="btn small" data-st="end" title="Kéo tới cuối tường">⇥</button>
+        <button class="btn small" data-st="full" title="Phủ kín cả mặt tường">⇔</button>
+        <button class="btn small" data-st="up" title="Cao sát trần">⇡</button>
+        <button class="btn small" data-st="del" title="Xoá">✕</button>
       </div>
-      <button class="btn small" id="magBtn">🔍 Kính lúp: bật</button>
       <div id="magBox"></div>
     </div>
     <aside class="panel" id="rbPanel"></aside>
@@ -138,32 +147,13 @@ kbd{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--lin
     <div class="stage" id="planStage">
       <canvas id="planCanvas"></canvas>
       <div class="tool2">
-        <button class="btn on" data-t2="select">🖱️ Chọn <kbd>V</kbd></button>
-        <button class="btn" data-t2="erase">🧽 Tẩy <kbd>E</kbd></button>
-        <button class="btn" data-t2="sketch">✏️ Sketch <kbd>K</kbd></button>
-        <div class="sepl"></div>
-        <select class="btn" id="furnSel"><option value="">＋ Thêm thiết bị…</option></select>
-        <div class="sepl"></div>
-        <button class="btn" id="btnFit">⤢ Vừa màn hình <kbd>F</kbd></button>
-        <button class="btn" id="btnUndo2">↶ Hoàn tác</button>
-        <button class="btn" id="btnPng">📷 Xuất PNG</button>
+        <button class="btn on" data-t2="select">Select <kbd>V</kbd></button>
+        <button class="btn" data-t2="erase">Erase <kbd>E</kbd></button>
+        <button class="btn" data-t2="sketch">Sketch</button>
+        <select class="btn" id="furnSel"><option value="">Thiết bị…</option></select>
       </div>
-      <div id="planHint"></div>
     </div>
     <aside class="panel" id="planPanel"></aside>
-  </section>
-
-  <!-- ============ 3D (dollhouse) ============ -->
-  <section class="view" id="viewD3">
-    <div class="stage" id="d3Stage">
-      <div class="tool2">
-        <button class="btn" id="d3Reset">⤢ Góc nhìn mặc định</button>
-        <button class="btn" id="d3Top">⬇ Nhìn từ trên</button>
-        <label class="btn"><input type="checkbox" id="d3Ceil"> Hiện trần</label>
-        <label class="btn"><input type="checkbox" id="d3Furn" checked> Hiện thiết bị</label>
-      </div>
-      <div id="d3Hint" style="position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:6px 12px;border-radius:8px;color:var(--muted);font-size:12px;white-space:nowrap">Chuột trái: xoay · chuột phải: kéo · lăn chuột: zoom · mô hình dựng từ mặt bằng 2D</div>
-    </div>
   </section>
 </main>
 
@@ -172,16 +162,13 @@ kbd{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--lin
 <div id="toast"></div>
 <input type="file" id="panoFile" accept="image/*" multiple hidden />
 <input type="file" id="jsonFile" accept=".json,application/json" hidden />
+<input type="file" id="zindDir" webkitdirectory multiple hidden />
 
 <script type="importmap">
-{ "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-} }
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
 </script>
 <script type="module">
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 /* =====================================================================
    TIỆN ÍCH
@@ -226,6 +213,17 @@ function cornerAngle(pts, i) {
   const d = (v1.x * v2.x + v1.y * v2.y) / ((Math.hypot(v1.x, v1.y) * Math.hypot(v2.x, v2.y)) || 1);
   return Math.acos(clamp(d, -1, 1)) / DEG;
 }
+// đơn vị hiển thị: mét hoặc feet-inch (DocuSketch dùng feet-inch)
+let UNIT = 'm';
+try { UNIT = localStorage.getItem('fpt-unit') || 'm'; } catch (e) { }
+function fmtL(v) {
+  if (UNIT === 'm') return v.toFixed(2) + ' m';
+  let inch = Math.round(Math.abs(v) / 0.0254), ft = Math.floor(inch / 12);
+  inch -= ft * 12;
+  return (v < 0 ? '-' : '') + `${ft}' ${inch}"`;
+}
+const fmtA = v => UNIT === 'm' ? v.toFixed(2) + ' m²' : (v * 10.7639).toFixed(1) + ' ft²';
+const CAM_PRESETS = [['DS1 – 5\'2"', 1.575], ['Ricoh SC2 – 5\'3"', 1.6], ['Mi – 5\'0"', 1.524]];
 let toastT;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
 const isTyping = e => ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName);
@@ -416,7 +414,7 @@ function buildWorld() {
 const newBox = () => ({ pts: [], closed: false, axis: 0, openings: [], rulers: [] });
 const cams = [2, 0, 4, 1, 5, 3].map((gi, i) => {
   const g = GT[gi];
-  return { id: 'c' + (i + 1), name: 'Camera ' + (i + 1), gt: g.id, pos: { x: g.cam[0], y: g.cam[1] }, h: 1.45,
+  return { id: 'c' + (i + 1), name: 'Camera ' + (i + 1), gt: g.id, pos: { x: g.cam[0], y: g.cam[1] }, h: 1.575,
     hidden: [1, 3, 0, 2, 3, 1][i], yaw: [0.4, 2.1, 4.0, 5.2, 1.3, 3.3][i], pitch: -0.3, fov: 80, pano: null,
     box: newBox(), hist: [], fut: [] };
 });
@@ -554,8 +552,8 @@ function insertCorner(wi, p) {
 }
 function aiSuggest() {
   const c = rb.cam;
-  if (!c.gt) return toast('AI Suggest chỉ hỗ trợ camera mẫu');
-  const g = gtById(c.gt);
+  const g = gtOf(c);
+  if (!g) return toast('AI Suggest chỉ có ở căn hộ mẫu và bộ ảnh ZInD');
   commit();
   c.box.pts = g.pts.map(p => ({ x: p.x, y: p.y, lock: true, h: g.h }));
   c.box.closed = true; c.box.axis = 0; c.box.openings = [];
@@ -782,19 +780,16 @@ function buildOverlay() {
     const p = b.pts[i], q = b.pts[(i + 1) % n];
     seg(F(p), F(q), COL.floor);
     if (b.closed) seg(T(p), T(q), COL.top);
-    lbl(dist(p, q).toFixed(2) + ' m', (p.x + q.x) / 2, 0, (p.y + q.y) / 2);
   }
   if (b.closed) b.pts.forEach(p => { seg(F(p), T(p), COL.floor); pt(T(p), COL.top); });
   b.pts.forEach((p, i) => {
     const c = cornerColor(b, i); pt(F(p), c);
-    if (b.closed && p.lock && c !== COL.ok) lbl(cornerAngle(b.pts, i).toFixed(1) + '°', p.x, .25, p.y, c === COL.bad ? 'bad' : 'warn');
   });
   b.openings.forEach((o, k) => {
     const r = openingRect(b, o), c = k === rb.sel ? COL.sel : COL[o.type];
     for (let j = 0; j < 4; j++) seg(r[j], r[(j + 1) % 4], c);
     if (o.type === 'missing') { seg(r[0], r[2], c); seg(r[1], r[3], c); }
     if (o.type === 'door' && o.double) { const m0 = { x: (r[0].x + r[1].x) / 2, y: 0, z: (r[0].z + r[1].z) / 2 }; seg(m0, { ...m0, y: o.top }, c); }
-    if (k === rb.sel) lbl(`${OPEN_NAME[o.type]} ${(o.u2 - o.u1).toFixed(2)} m`, (r[2].x + r[3].x) / 2, r[2].y + .12, (r[2].z + r[3].z) / 2, 'op');
   });
   // preview điểm mới / extrusion
   if (!b.closed && n && h.floor && (rb.mod.alt || rb.mod.shift) && !rb.keys.has('r') && !rb.keys.has('e')) {
@@ -814,8 +809,8 @@ function buildOverlay() {
     }
   }
   // thước đo
-  b.rulers.forEach(r => { seg(r.a, r.b, COL.ruler); pt(r.a, COL.ruler); pt(r.b, COL.ruler); lbl(Math.hypot(r.a.x - r.b.x, r.a.y - r.b.y, r.a.z - r.b.z).toFixed(2) + ' m', (r.a.x + r.b.x) / 2, (r.a.y + r.b.y) / 2, (r.a.z + r.b.z) / 2, 'ruler'); });
-  if (rb.rulerA) { pt(rb.rulerA, COL.ruler); const p = rb.ray && rayPick3D(rb.ray); if (p) { seg(rb.rulerA, p, COL.ruler); lbl(Math.hypot(rb.rulerA.x - p.x, rb.rulerA.y - p.y, rb.rulerA.z - p.z).toFixed(2) + ' m', (rb.rulerA.x + p.x) / 2, (rb.rulerA.y + p.y) / 2, (rb.rulerA.z + p.z) / 2, 'ruler'); } }
+  b.rulers.forEach(r => { seg(r.a, r.b, COL.ruler); pt(r.a, COL.ruler); pt(r.b, COL.ruler); lbl(fmtL(Math.hypot(r.a.x - r.b.x, r.a.y - r.b.y, r.a.z - r.b.z)), (r.a.x + r.b.x) / 2, (r.a.y + r.b.y) / 2, (r.a.z + r.b.z) / 2, 'ruler'); });
+  if (rb.rulerA) { pt(rb.rulerA, COL.ruler); const p = rb.ray && rayPick3D(rb.ray); if (p) { seg(rb.rulerA, p, COL.ruler); lbl(fmtL(Math.hypot(rb.rulerA.x - p.x, rb.rulerA.y - p.y, rb.rulerA.z - p.z)), (rb.rulerA.x + p.x) / 2, (rb.rulerA.y + p.y) / 2, (rb.rulerA.z + p.z) / 2, 'ruler'); } }
 
   ovLines.geometry.setAttribute('position', new THREE.Float32BufferAttribute(L, 3));
   ovLines.geometry.setAttribute('color', new THREE.Float32BufferAttribute(LC, 3));
@@ -845,16 +840,6 @@ function rbFrame() {
     renderer.setScissorTest(true); renderer.setScissor(W - 16 - S, 16, S, S); renderer.setViewport(W - 16 - S, 16, S, S);
     renderer.render(scene, magCam); renderer.setScissorTest(false);
   }
-  // banner
-  const bn = $('#banner'); let txt = '';
-  if (rb.mode) txt = { door: 'Cửa đi: click 2 góc TRÊN của khung cửa', window: 'Cửa sổ: click 2 góc đối diện (đường chéo)', missing: 'Tường khuyết: click 2 điểm 2 bên lối thông' }[rb.mode] + (rb.pending ? ' (2/2)' : ' (1/2)') + ' · Esc huỷ';
-  else if (rb.keys.has('r')) txt = rb.mod.shift ? 'Shift+R+click: xoá toàn bộ thước' : 'Thước đo: click 2 điểm';
-  else if (rb.keys.has('e')) txt = 'Xoá: click vào góc / cửa / cửa sổ / tường khuyết';
-  else if (rb.keys.has('x')) txt = 'Kéo để chỉnh độ cao trần (song song)';
-  else if (!box().closed && box().pts.length) txt = 'Đang chấm góc sàn: Alt+click góc tiếp theo · click góc đầu hoặc Enter để khép phòng';
-  else if (c.isPano && !c.pano) txt = 'Camera này chưa có ảnh 360° – bấm “Gán ảnh” ở panel phải';
-  else if (!box().pts.length) txt ='Giữ Alt + click vào chân tường để chấm góc đầu tiên (hoặc S: AI Suggest)';
-  bn.style.display = txt ? 'block' : 'none'; bn.textContent = txt;
 }
 
 // ---- UI Roombox ----
@@ -862,18 +847,16 @@ function renderCamList() {
   const el = $('#camList');
   el.innerHTML = '<h3>Camera</h3>' + cams.map(c => {
     const st = c.box.pts.length ? (camOk(c) ? 'ok' : 'bad') : '';
-    const exp = plan.rooms.some(r => r.camId === c.id);
-    return `<div class="camItem ${c === rb.cam ? 'on' : ''}" data-cam="${c.id}"><span class="camTag ${st}">${c.id.toUpperCase()}</span>${c.name}<small>${exp ? '2D ✓' : ''}</small></div>`;
-  }).join('') + '<hr style="border:0;border-top:1px solid var(--line);margin:10px 0"><button class="btn small" id="addPano">＋ Thêm ảnh 360° của bạn</button><p style="color:var(--muted);font-size:11px;margin-top:8px">Nhãn xanh = khung đạt, đỏ = còn góc lỗi. <kbd>Tab</kbd> ẩn/hiện.</p>';
+    return `<div class="camItem ${c === rb.cam ? 'on' : ''}" data-cam="${c.id}"><span class="camTag ${st}">${c.id.toUpperCase()}</span>${c.name}</div>`;
+  }).join('');
   el.querySelectorAll('.camItem').forEach(d => d.onclick = () => selectCam(cams.find(c => c.id === d.dataset.cam)));
-  $('#addPano').onclick = () => $('#panoFile').click();
 }
 function selectCam(c) { rb.cam = c; rb.mode = null; rb.pending = null; rb.rulerA = null; rb.sel = -1; changed(); }
 // ---- ảnh 360° thật ----
 let panoTarget = null; // camera cần gán lại ảnh (null = tạo camera mới)
 const nextCamId = () => 'c' + (Math.max(0, ...cams.map(c => parseInt(c.id.slice(1)) || 0)) + 1);
 function newPanoCam(name) {
-  return { id: nextCamId(), name: name.replace(/\.[^.]+$/, '').slice(0, 22), gt: null, isPano: true, pos: { x: 0, y: 0 }, h: 1.5, hidden: 0, yaw: 0, pitch: -0.2, fov: 80, pano: null, box: newBox(), hist: [], fut: [] };
+  return { id: nextCamId(), name: name.replace(/\.[^.]+$/, '').slice(0, 22), gt: null, isPano: true, pos: { x: 0, y: 0 }, h: 1.575, hidden: 0, yaw: 0, pitch: -0.2, fov: 80, pano: null, box: newBox(), hist: [], fut: [] };
 }
 function loadPanoFiles(files) {
   files = [...files].filter(f => f.type.startsWith('image/'));
@@ -901,22 +884,72 @@ rbStage.addEventListener('dragover', e => { e.preventDefault(); rbStage.style.ou
 rbStage.addEventListener('dragleave', () => { rbStage.style.outline = ''; });
 rbStage.addEventListener('drop', e => { e.preventDefault(); rbStage.style.outline = ''; panoTarget = null; loadPanoFiles(e.dataTransfer.files); });
 
+// ---- menu Luyện tập ----
+$('#btnPractice').onclick = e => { e.stopPropagation(); $('#menuExport').style.display = 'none'; const m = $('#menuPractice'); m.style.display = m.style.display === 'block' ? 'none' : 'block'; };
+document.addEventListener('click', () => $('#menuPractice').style.display = 'none');
+$('#btnAddPano').onclick = () => { panoTarget = null; $('#panoFile').click(); };
+$('#btnZind').onclick = () => $('#zindDir').click();
+$('#btnSample').onclick = () => {
+  if (!confirm('Quay về căn hộ mẫu 3D? Bài làm hiện tại sẽ bị xoá.')) return;
+  try { localStorage.removeItem(LS_KEY); } catch (e) { }
+  location.reload();
+};
+
+// ---- bộ ảnh thật ZInD (Zillow Indoor Dataset, sample_tour) ----
+$('#zindDir').onchange = async e => {
+  const files = [...e.target.files]; e.target.value = '';
+  const jf = files.find(f => f.name === 'zind_data.json');
+  if (!jf) return toast('Không thấy zind_data.json – hãy chọn thư mục samples/zind');
+  try { loadZind(JSON.parse(await jf.text()), files); } catch (err) { toast('Không đọc được dữ liệu ZInD: ' + err.message); }
+};
+function loadZind(data, files) {
+  const floor = Object.keys(data.merger)[0], smpc = data.scale_meters_per_coordinate[floor] || 1;
+  const list = [];
+  for (const cr of Object.values(data.merger[floor])) for (const pr of Object.values(cr)) for (const p of Object.values(pr)) if (p.is_primary && p.is_inside) list.push(p);
+  list.sort((a, b) => a.image_path.localeCompare(b.image_path, undefined, { numeric: true }));
+  const attach = (c, path) => {
+    const base = path.split('/').pop();
+    const f = files.find(x => (x.webkitRelativePath || x.name).replace(/\\/g, '/').endsWith(path)) || files.find(x => x.name === base);
+    if (!f) return;
+    new THREE.TextureLoader().load(URL.createObjectURL(f), tex => { tex.colorSpace = THREE.SRGBColorSpace; c.pano = tex; c.panoName = f.name; });
+  };
+  // cùng bộ ảnh đã nạp trước đó → chỉ gắn lại ảnh, giữ bài làm
+  if (cams.length === list.length && cams.every((c, i) => c.gtz && c.panoPath === list[i].image_path)) {
+    cams.forEach(c => attach(c, c.panoPath)); toast('Đã gắn lại ảnh 360° – bài làm được giữ nguyên'); return;
+  }
+  if (files.length && !confirm(`Nạp ${list.length} camera ảnh 360° thật? Bài làm hiện tại sẽ bị thay thế.`)) return;
+  cams.splice(0); plan = { rooms: [], furn: [], sketches: [] }; planHist = []; planFut = []; sel2 = null;
+  list.forEach((p, i) => {
+    const k = p.floor_plan_transformation.scale * smpc;              // đơn vị ZInD → mét
+    const M = ([x, y]) => ({ x: -y * k, y: x * k });                   // hệ toạ độ ZInD → hệ của app
+    const n3 = a => Math.floor((a || []).length / 3);
+    const L = p.layout_raw, t = p.floor_plan_transformation.translation;
+    const gtz = { pts: L.vertices.map(M), h: p.ceiling_height * k, label: p.label, type: ZTYPE[p.label] || null,
+      nOpen: n3(L.doors) + n3(L.windows) + n3(L.openings), gpos: { x: t[0] * smpc, y: t[1] * smpc } };
+    const c = { id: 'c' + (i + 1), name: 'Camera ' + (i + 1), gt: null, isPano: true, gtz, panoPath: p.image_path, pos: { x: 0, y: 0 }, h: k, hidden: 0, yaw: 0, pitch: -0.2, fov: 80, pano: null, box: newBox(), hist: [], fut: [] };
+    cams.push(c); attach(c, p.image_path);
+  });
+  setTab('rb'); selectCam(cams[0]);
+  toast(`Đã nạp ${list.length} camera ảnh thật (ZInD)`);
+}
+
 // ---- lưu / mở bài ----
 const LS_KEY = 'floorplan-trainer-v1';
 function serialize() {
-  return { v: 1, savedAt: new Date().toISOString(), cams: cams.map(c => ({ id: c.id, name: c.name, gt: c.gt, isPano: !!c.isPano, panoName: c.panoName || '', pos: c.pos, h: c.h, hidden: c.hidden, yaw: c.yaw, pitch: c.pitch, fov: c.fov, box: c.box })), plan };
+  return { v: 1, savedAt: new Date().toISOString(), cams: cams.map(c => ({ id: c.id, name: c.name, gt: c.gt, isPano: !!c.isPano, panoName: c.panoName || '', gtz: c.gtz || null, panoPath: c.panoPath || '', pos: c.pos, h: c.h, hidden: c.hidden, yaw: c.yaw, pitch: c.pitch, fov: c.fov, box: c.box })), plan };
 }
 function restore(data) {
   if (!data || data.v !== 1) throw new Error('File không đúng định dạng');
+  if (data.cams.some(s => s.gtz)) cams.splice(0);
   for (const s of data.cams) {
     let c = cams.find(x => x.id === s.id && !!x.isPano === !!s.isPano);
     if (!c) { if (!s.isPano) continue; c = newPanoCam(s.name); cams.push(c); }
-    Object.assign(c, { id: s.id, name: s.name, panoName: s.panoName, pos: s.pos, h: s.h, hidden: s.hidden, yaw: s.yaw, pitch: s.pitch, fov: s.fov, box: s.box, hist: [], fut: [] });
+    Object.assign(c, { id: s.id, name: s.name, panoName: s.panoName, gtz: s.gtz || undefined, panoPath: s.panoPath || '', pos: s.pos, h: s.h, hidden: s.hidden, yaw: s.yaw, pitch: s.pitch, fov: s.fov, box: s.box, hist: [], fut: [] });
   }
   plan = data.plan || { rooms: [], furn: [], sketches: [] }; planHist = []; planFut = []; sel2 = null;
   selectCam(cams[0]);
   const need = cams.filter(c => c.isPano && !c.pano).length;
-  if (need) toast(`Đã mở bài – còn ${need} camera cần gán lại ảnh 360° (chọn camera → “Gán ảnh”)`);
+  if (need) toast(cams.some(c => c.gtz) ? 'Đã mở bài – vào Luyện tập → “Mở bộ ảnh 360° thật (ZInD)” và chọn lại thư mục samples/zind để hiện ảnh' : `Đã mở bài – còn ${need} camera cần gán lại ảnh 360° (chọn camera → “Gán ảnh”)`);
 }
 let saveT;
 function saveLocal() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(LS_KEY, JSON.stringify(serialize())); } catch (e) { /* bộ nhớ trình duyệt không khả dụng */ } }, 400); }
@@ -937,69 +970,40 @@ $('#btnNew').onclick = () => {
   location.reload();
 };
 function renderRbPanel() {
-  const el = $('#rbPanel'), c = rb.cam, b = c.box;
-  const o = b.openings[rb.sel];
+  const el = $('#rbPanel'), c = rb.cam, b = c.box, o = b.openings[rb.sel];
+  const custom = c.isPano && !c.gtz;
+  $('#mwTools').style.display = o && o.type === 'missing' ? 'flex' : 'none';
+  el.classList.toggle('hidden', !o && !custom);
+  let html = '';
   if (o) {
-    const seg = (key, opts) => `<div class="seg">${opts.map(([v, t]) => `<button class="btn small ${o[key] === v ? 'on' : ''}" data-k="${key}" data-v="${v}">${t}</button>`).join('')}</div>`;
-    el.innerHTML = `<h3>${OPEN_NAME[o.type]} đang chọn</h3>
-      <div class="row"><label>Loại <kbd>1</kbd></label>${seg('type', [['door', 'Cửa đi'], ['window', 'Cửa sổ'], ['missing', 'Tường khuyết']])}</div>
-      <div class="kv"><span>Rộng</span><span>${(o.u2 - o.u1).toFixed(2)} m</span><span>Cao đáy</span><span>${o.bottom.toFixed(2)} m</span><span>Cao đỉnh</span><span>${o.top == null ? 'sát trần' : o.top.toFixed(2) + ' m'}</span></div>
-      ${o.type === 'door' ? `<hr>
-      <div class="row"><label>Kiểu</label>${seg('kind', [['swing', 'Cánh mở'], ['sliding', 'Trượt']])}</div>
-      <div class="row"><label>Số cánh</label><div class="seg"><button class="btn small ${!o.double ? 'on' : ''}" data-k="double" data-v="0">Đơn</button><button class="btn small ${o.double ? 'on' : ''}" data-k="double" data-v="1">Đôi (Double)</button></div></div>
-      <div class="row"><label>Chiều mở</label>${seg('swing', [['in', 'Đẩy vào'], ['out', 'Kéo ra']])}</div>
+    const seg = (key, opts) => `<div class="seg">${opts.map(([v, t]) => `<button class="btn small ${String(o[key]) === v ? 'on' : ''}" data-k="${key}" data-v="${v}">${t}</button>`).join('')}</div>`;
+    html += `<h3>${OPEN_NAME[o.type]}</h3>
+      <div class="row"><label>Loại</label>${seg('type', [['door', 'Cửa đi'], ['window', 'Cửa sổ'], ['missing', 'Tường khuyết']])}</div>
+      ${o.type === 'door' ? `
+      <div class="row"><label>Loại cửa</label>${seg('double', [['false', 'Single'], ['true', 'Double']])}</div>
+      <div class="row"><label>Chiều mở</label>${seg('swing', [['in', 'Đẩy'], ['out', 'Kéo']])}</div>
       <div class="row"><label>Bản lề</label>${seg('hinge', [['left', 'Trái'], ['right', 'Phải']])}</div>
-      <div class="row"><label>Cửa chính</label><input type="checkbox" id="opFront" ${o.front ? 'checked' : ''}> Front door</div>
-      <p>Cửa rộng 1,2–2,1 m tự bật cửa đôi.</p>` : ''}
-      ${o.type === 'missing' ? `<hr><div class="row"><label>Kéo giãn</label><div class="seg">
-        <button class="btn small" data-st="start" title="Kéo về đầu tường">⇤</button><button class="btn small" data-st="end" title="Kéo tới cuối tường">⇥</button>
-        <button class="btn small" data-st="full" title="Phủ kín cả mặt tường">⇔</button><button class="btn small" data-st="up" title="Cao sát trần">⇡</button>
-        <button class="btn small danger" data-st="del" title="Xoá">✕</button></div></div>` : ''}
-      <hr><button class="btn danger" id="opDel">🗑 Xoá (Delete)</button>`;
-    el.querySelectorAll('[data-k]').forEach(btn => btn.onclick = () => {
-      commit(); const k = btn.dataset.k, v = btn.dataset.v;
-      if (k === 'type') setOpeningType(o, v); else if (k === 'double') o.double = v === '1'; else o[k] = v;
-      changed();
-    });
-    el.querySelectorAll('[data-st]').forEach(btn => btn.onclick = () => {
-      commit(); const L = dist(b.pts[o.wall], b.pts[(o.wall + 1) % b.pts.length]);
-      ({ start: () => o.u1 = 0, end: () => o.u2 = L, full: () => { o.u1 = 0; o.u2 = L; }, up: () => { o.top = null; o.bottom = 0; }, del: () => { b.openings.splice(rb.sel, 1); rb.sel = -1; } })[btn.dataset.st]();
-      changed();
-    });
-    const fr = $('#opFront'); if (fr) fr.onchange = () => { commit(); o.front = fr.checked; changed(); };
-    $('#opDel').onclick = () => { commit(); b.openings.splice(rb.sel, 1); rb.sel = -1; changed(); };
-    return;
+      <div class="row"><label>Front door</label><input type="checkbox" id="opFront" ${o.front ? 'checked' : ''}></div>` : ''}`;
   }
-  const n = b.pts.length, area = n >= 3 ? Math.abs(polyArea2(b.pts)) / 2 : 0, per = wallsOf(b).reduce((s, i) => s + dist(b.pts[i], b.pts[(i + 1) % n]), 0);
-  const bad = b.pts.filter((p, i) => b.closed && p.lock && Math.abs(cornerAngle(b.pts, i) - 90) > 3).length;
-  const avgH = n ? b.pts.reduce((s, p) => s + p.h, 0) / n : 0;
-  el.innerHTML = `<h3>${c.name}</h3>
-    <div class="kv">
-      <span>Trạng thái</span><span style="color:${camOk(c) ? 'var(--ok)' : n ? 'var(--bad)' : 'var(--muted)'};font-weight:700">${camOk(c) ? 'Đạt' : n ? (b.closed ? bad + ' góc lỗi' : 'Chưa khép') : 'Chưa dựng'}</span>
-      <span>Số góc</span><span>${n}</span><span>Chu vi</span><span>${per.toFixed(2)} m</span><span>Diện tích</span><span>${area.toFixed(2)} m²</span>
-      <span>Trần TB</span><span>${b.closed ? avgH.toFixed(2) + ' m' : '–'}</span><span>Cửa/cửa sổ</span><span>${b.openings.length}</span><span>Thước đo</span><span>${b.rulers.length}</span>
-    </div>
-    ${c.isPano ? `<hr><h3>Ảnh 360° của bạn</h3>
+  if (custom) html += (o ? '<hr>' : '') + `<h3>Ảnh 360° của bạn (luyện tập)</h3>
       <div class="row"><label>Tên</label><input type="text" id="camName" value="${c.name.replace(/"/g, '&quot;')}"></div>
-      <div class="row"><label>Cao camera</label><input type="number" id="camH" step="0.05" min="0.5" max="3" value="${c.h}"> m</div>
+      <div class="row"><label>Loại camera</label><select id="camPreset">${CAM_PRESETS.map(([t, h]) => `<option value="${h}" ${Math.abs(c.h - h) < 1e-3 ? 'selected' : ''}>${t}</option>`).join('')}<option value="" ${CAM_PRESETS.some(([, h]) => Math.abs(c.h - h) < 1e-3) ? '' : 'selected'}>Tuỳ chỉnh</option></select></div>
+      <div class="row"><label>Cao camera</label><input type="number" id="camH" step="0.005" min="0.5" max="3" value="${c.h}"> m</div>
       <p>${c.pano ? 'Ảnh: ' + (c.panoName || '') : '<b style="color:var(--bad)">Chưa có ảnh – bấm “Gán ảnh”.</b>'}</p>
-      <p>Chiều cao camera quyết định tỉ lệ kích thước. Hãy dùng thước <kbd>R</kbd> đo 1 vật đã biết (cửa đi ~2,0–2,1 m) rồi chỉnh số này cho khớp.</p>
-      <div class="row"><button class="btn small" id="camImg">🖼 Gán ảnh</button><button class="btn small danger" id="camDel">Xoá camera</button></div><hr>` : ''}
-    <div class="row"><button class="btn" id="bAi">✨ AI Suggest (S)</button><button class="btn" id="bClose" ${b.closed || n < 3 ? 'disabled' : ''}>Khép phòng (Enter)</button></div>
-    <div class="row"><button class="btn small" id="bD">D cửa đi</button><button class="btn small" id="bW">W cửa sổ</button><button class="btn small" id="bM">M tường khuyết</button></div>
-    <div class="row"><button class="btn small" id="bUndo">↶ Undo</button><button class="btn small" id="bRedo">↷ Redo</button><button class="btn small danger" id="bReset">Xoá khung</button></div>
-    <hr><h3>Màu góc</h3>
-    <p>⚪ Trắng: chuẩn 90° (sai số ≤ 3°) · 🟡 Vàng: lệch nhẹ · 🔴 Đỏ: lệch nhiều · 🔵 Xanh dương: đã tắt khoá 90° (Alt+click vào góc).</p>
-    <h3>Mẹo</h3>
-    <p>Kéo chuột để nhìn quanh, lăn chuột để zoom. Dùng kính lúp (góc dưới phải) để soi chân tường. Đường đứt nét là đường gióng ngang/dọc – dùng để bắt góc bị che khuất.</p>`;
-  $('#bAi').onclick = aiSuggest; $('#bClose').onclick = closeRoom;
-  $('#bD').onclick = () => setMode('door'); $('#bW').onclick = () => setMode('window'); $('#bM').onclick = () => setMode('missing');
-  $('#bUndo').onclick = rbUndo; $('#bRedo').onclick = rbRedo;
-  $('#bReset').onclick = () => { if (!n) return; commit(); c.box = newBox(); rb.sel = -1; changed(); };
-  const ch = $('#camH'); if (ch) ch.onchange = () => { c.h = clamp(parseFloat(ch.value) || 1.5, .5, 3); saveLocal(); };
+      <div class="row"><button class="btn small" id="camImg">Gán ảnh</button><button class="btn small danger" id="camDel">Xoá camera</button></div>`;
+  el.innerHTML = html;
+  el.querySelectorAll('[data-k]').forEach(btn => btn.onclick = () => {
+    commit(); const k = btn.dataset.k, v = btn.dataset.v;
+    if (k === 'type') setOpeningType(o, v); else o[k] = v === 'true' ? true : v === 'false' ? false : v;
+    changed();
+  });
+  const fr = $('#opFront'); if (fr) fr.onchange = () => { commit(); o.front = fr.checked; changed(); };
+  const ch = $('#camH'); if (ch) ch.onchange = () => { c.h = clamp(parseFloat(ch.value) || 1.575, .5, 3); changed(); };
+  const cpre = $('#camPreset'); if (cpre) cpre.onchange = () => { if (cpre.value) { c.h = +cpre.value; changed(); } };
   const cn = $('#camName'); if (cn) cn.onchange = () => { c.name = cn.value.trim() || c.id.toUpperCase(); changed(); };
   const ci = $('#camImg'); if (ci) ci.onclick = () => { panoTarget = c; $('#panoFile').click(); };
   const cd = $('#camDel'); if (cd) cd.onclick = () => {
+    if (cams.length < 2) return toast('Cần giữ lại ít nhất 1 camera');
     if (!confirm(`Xoá ${c.name} cùng khung đã dựng?`)) return;
     cams.splice(cams.indexOf(c), 1);
     plan.rooms = plan.rooms.filter(r => r.camId !== c.id);
@@ -1007,12 +1011,18 @@ function renderRbPanel() {
     selectCam(cams[0]);
   };
 }
+// 5 nút kéo giãn tường khuyết (góc trên bên phải)
+document.querySelectorAll('#mwTools [data-st]').forEach(btn => btn.onclick = () => {
+  const b = box(), o = b.openings[rb.sel]; if (!o) return;
+  commit(); const L = dist(b.pts[o.wall], b.pts[(o.wall + 1) % b.pts.length]);
+  ({ start: () => o.u1 = 0, end: () => o.u2 = L, full: () => { o.u1 = 0; o.u2 = L; }, up: () => { o.top = null; o.bottom = 0; }, del: () => { b.openings.splice(rb.sel, 1); rb.sel = -1; } })[btn.dataset.st]();
+  changed();
+});
 function setMode(m) {
   if (!box().closed) return toast('Cần khép kín khung sàn trước khi thêm cửa');
   rb.mode = m; rb.pending = null; rb.sel = -1; changed();
 }
 function changed() { renderCamList(); renderRbPanel(); if (activeTab === 'plan') renderPlanPanel(); saveLocal(); }
-$('#magBtn').onclick = () => { rb.magOn = !rb.magOn; $('#magBtn').textContent = '🔍 Kính lúp: ' + (rb.magOn ? 'bật' : 'tắt'); };
 
 function rbKey(e, k) {
   if (k === 'tab') { e.preventDefault(); $('#camList').classList.toggle('hidden'); return; }
@@ -1026,7 +1036,6 @@ function rbKey(e, k) {
     case 'm': case 'a': setMode('missing'); break;
     case '1': { const o = b.openings[rb.sel]; if (o) { commit(); setOpeningType(o, { door: 'window', window: 'missing', missing: 'door' }[o.type]); changed(); } break; }
     case 's': aiSuggest(); break;
-    case 'enter': closeRoom(); break;
     case 'escape': rb.mode = null; rb.pending = null; rb.rulerA = null; rb.sel = -1; changed(); break;
     case 'delete': case 'backspace': if (b.openings[rb.sel]) { commit(); b.openings.splice(rb.sel, 1); rb.sel = -1; changed(); } break;
   }
@@ -1176,11 +1185,12 @@ function draw2D() {
     if (r === selRoom && sel2.kind === 'room') { g.globalAlpha = .18; g.fillStyle = TH.accent; g.fill(); g.globalAlpha = 1; }
   }
   for (const f of plan.furn) drawFurn(g, f, sel2 && sel2.kind === 'furn' && sel2.id === f.id);
-  // tường
+  // tường (vàng = lệch nhẹ)
+  const nm = new Set(nearMissVerts());
   for (const r of plan.rooms) for (let i = 0; i < r.pts.length; i++) {
     const [a, b] = edgePts(r, i);
     const isSel = sel2 && sel2.kind === 'wall' && sel2.id === r.id && sel2.edge === i;
-    strokeWall(g, a, b, r.walls[i], isSel ? TH.accent : edgeYellow(a, b) ? '#f2b705' : TH.wall);
+    strokeWall(g, a, b, r.walls[i], isSel ? TH.accent : (edgeYellow(a, b) || nm.has(a) || nm.has(b)) ? '#f2b705' : TH.wall);
   }
   for (const s of plan.sketches) strokeWall(g, s.a, s.b, s.type, sel2 && sel2.kind === 'sketch' && sel2.id === s.id ? TH.accent : TH.wall);
   // cửa
@@ -1210,37 +1220,26 @@ function draw2D() {
         g.beginPath(); g.arc(h.x, h.y, len, a0, a1, diff < 0); g.setLineDash([3, 3]); g.stroke(); g.setLineDash([]);
       }
     }
-    if (o.front) {
-      const m = { x: (A.x + B.x) / 2 - nx * (ww + 12), y: (A.y + B.y) / 2 - ny * (ww + 12) };
-      g.fillStyle = '#e5484d'; g.font = '600 10px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('FRONT', m.x, m.y);
-    }
   });
   // camera + nhãn
   for (const r of plan.rooms) {
     const c = toS(r.cam), rad = Math.max(6, .2 * S);
     g.beginPath(); g.arc(c.x, c.y, rad, 0, 7); g.fillStyle = 'rgba(47,107,255,.15)'; g.fill(); g.strokeStyle = TH.accent; g.lineWidth = 1.5; g.stroke();
     g.beginPath(); g.arc(c.x, c.y, 2.5, 0, 7); g.fillStyle = TH.accent; g.fill();
-    g.fillStyle = TH.accent; g.font = '600 9px system-ui'; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(r.camId.toUpperCase(), c.x, c.y + rad + 2);
-    const L = toS(r.label), bad = labelBad(r), lsel = sel2 && sel2.kind === 'label' && sel2.id === r.id;
-    g.textBaseline = 'middle'; g.font = '700 13px system-ui'; g.fillStyle = bad ? '#e5484d' : lsel ? TH.accent : TH.text;
-    g.fillText(roomName(r), L.x, L.y - 7);
-    g.font = '11px system-ui'; g.fillStyle = bad ? '#e5484d' : TH.muted; g.fillText((Math.abs(polyArea2(r.pts)) / 2).toFixed(1) + ' m²', L.x, L.y + 8);
+    const L = toS(r.label), lsel = sel2 && sel2.kind === 'label' && sel2.id === r.id;
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 13px system-ui'; g.fillStyle = lsel ? TH.accent : TH.text;
+    g.fillText(roomName(r), L.x, L.y);
   }
   // đỉnh
-  const nm = nearMissVerts();
   for (const r of plan.rooms) {
     const show = r === selRoom || (drag2 && drag2.type === 'vertex' && drag2.room === r);
     r.pts.forEach(p => { if (!show) return; const s = toS(p); g.fillStyle = TH.canvas; g.strokeStyle = TH.accent; g.lineWidth = 1.5; g.fillRect(s.x - 4, s.y - 4, 8, 8); g.strokeRect(s.x - 4, s.y - 4, 8, 8); });
   }
-  nm.forEach(p => { const s = toS(p); g.beginPath(); g.arc(s.x, s.y, 6, 0, 7); g.strokeStyle = '#f2b705'; g.lineWidth = 2; g.stroke(); });
   // đường gióng
   g.setLineDash([5, 5]); g.strokeStyle = TH.accent; g.lineWidth = 1;
   for (const gd of guides2) { g.beginPath(); if (gd.x != null) { const sx = toS({ x: gd.x, y: 0 }).x; g.moveTo(sx, 0); g.lineTo(sx, H); } else { const sy = toS({ x: 0, y: gd.y }).y; g.moveTo(0, sy); g.lineTo(W, sy); } g.stroke(); }
   g.setLineDash([]);
-  if (tool2 === 'sketch' && sketchStart) { const a = toS(sketchStart), b = toS(snapSketch(toW(mouse2))); g.strokeStyle = TH.accent; g.lineWidth = 2; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); g.fillStyle = TH.text; g.font = '11px system-ui'; g.fillText(dist(sketchStart, toW({ x: b.x, y: b.y })).toFixed(2) + ' m', (a.x + b.x) / 2 + 10, (a.y + b.y) / 2 - 10); }
-  if (!plan.rooms.length) { g.fillStyle = TH.muted; g.font = '15px system-ui'; g.textAlign = 'center'; g.fillText('Chưa có phòng. Dựng khung ở tab Roombox rồi bấm “Export to 2D”.', W / 2, H / 2); }
-  // scale bar
-  g.fillStyle = TH.muted; g.fillRect(W - 20 - S, H - 22, S, 3); g.font = '11px system-ui'; g.textAlign = 'center'; g.fillText('1 m', W - 20 - S / 2, H - 32);
+  if (tool2 === 'sketch' && sketchStart) { const a = toS(sketchStart), b = toS(snapSketch(toW(mouse2))); g.strokeStyle = TH.accent; g.lineWidth = 2; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
 }
 function labelBad(r) {
   if (dist(r.label, r.cam) < 0.55) return true;
@@ -1432,78 +1431,34 @@ fs.onchange = () => {
   pushPlan(); const f = { id: uid(), kind: k, x: c.x, y: c.y, w, h, rot: 0 }; plan.furn.push(f);
   sel2 = { kind: 'furn', id: f.id }; setTool2('select'); renderPlanPanel();
 };
-$('#btnFit').onclick = fitView; $('#btnUndo2').onclick = undo2;
-$('#btnPng').onclick = () => { const prev = sel2; sel2 = null; draw2D(); pc.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'floorplan.png'; a.click(); }); sel2 = prev; };
 
 function renderPlanPanel() {
-  const el = $('#planPanel');
-  const h = sel2;
-  const r = h && h.id ? roomById(h.id) : null;
+  const el = $('#planPanel'), h = sel2, r = h && h.id ? roomById(h.id) : null;
+  const typeBtns = cur => `<div class="seg">${[1, 2, 3, 4, 5].map(t => `<button class="btn small ${cur === t ? 'on' : ''}" data-wt="${t}">${WALL_NAME[t]}</button>`).join('')}</div>`;
+  let html = '';
   if (h && (h.kind === 'room' || h.kind === 'label') && r) {
-    const area = Math.abs(polyArea2(r.pts)) / 2;
-    el.innerHTML = `<h3>Phòng (${r.camId.toUpperCase()})</h3>
-      <div class="row"><label>Loại phòng</label><select id="rType">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}" ${k === r.type ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
-      <div class="row"><label>Tên riêng</label><input type="text" id="rName" value="${r.name}" placeholder="${TYPES[r.type]}"></div>
-      <div class="kv"><span>Diện tích</span><span>${area.toFixed(2)} m²</span><span>Số góc</span><span>${r.pts.length}</span><span>Cửa/cửa sổ</span><span>${r.openings.length}</span><span>Cụm liên kết</span><span>${cluster(r).length} phòng</span></div>
-      ${labelBad(r) ? '<p style="color:var(--bad)">⚠ Tên phòng đang đè lên camera/thiết bị – kéo vào khoảng trống.</p>' : ''}
-      <div class="row"><button class="btn" id="rRot">⟳ Xoay 90° (R)</button><button class="btn danger" id="rDel">Xoá phòng</button></div>
-      <hr><p><b>Shift</b>+kéo: di chuyển cả cụm · <b>Ctrl</b>+kéo: di chuyển không hút dính · kéo góc để chỉnh · nhấp đúp góc để xoá điểm thừa.</p>`;
-    $('#rType').onchange = e => { pushPlan(); r.type = e.target.value; renderPlanPanel(); };
-    $('#rName').onchange = e => { pushPlan(); r.name = e.target.value.trim(); };
-    $('#rRot').onclick = () => { rotateSel(); renderPlanPanel(); };
-    $('#rDel').onclick = () => { pushPlan(); deleteHit({ kind: 'room', id: r.id }); };
-    return;
-  }
-  if (h && h.kind === 'wall' && r) {
-    const [a, b] = edgePts(r, h.edge);
-    el.innerHTML = `<h3>Đoạn tường</h3><div class="kv"><span>Dài</span><span>${dist(a, b).toFixed(2)} m</span><span>Loại</span><span>${WALL_NAME[r.walls[h.edge]]}</span></div>
-      <div class="seg">${[1, 2, 3, 4, 5].map(t => `<button class="btn small ${r.walls[h.edge] === t ? 'on' : ''}" data-wt="${t}">${WALL_NAME[t]}</button>`).join('')}</div>
-      <p>Phím <kbd>1</kbd>–<kbd>5</kbd>. Lan can ban công → <b>2 · Thin</b>. Mép ngoài ban công / lối mở → <b>1 · Tường khuyết</b>.</p>`;
-    el.querySelectorAll('[data-wt]').forEach(b2 => b2.onclick = () => setWallType(+b2.dataset.wt));
-    return;
-  }
-  if (h && h.kind === 'sketch') {
-    const s = plan.sketches.find(x => x.id === h.id); if (!s) { sel2 = null; return renderPlanPanel(); }
-    el.innerHTML = `<h3>Nét Sketch</h3><div class="kv"><span>Dài</span><span>${dist(s.a, s.b).toFixed(2)} m</span></div>
-      <div class="seg">${[1, 2, 3, 4, 5].map(t => `<button class="btn small ${s.type === t ? 'on' : ''}" data-wt="${t}">${WALL_NAME[t]}</button>`).join('')}</div>
-      <p>Viền bồn tắm / khay tắm đứng phải chuyển thành <b>tường khuyết</b> (phím <kbd>1</kbd>).</p>`;
-    el.querySelectorAll('[data-wt]').forEach(b2 => b2.onclick = () => setWallType(+b2.dataset.wt));
-    return;
-  }
-  if (h && h.kind === 'opening' && r) {
-    const o = r.openings[h.idx]; if (!o) { sel2 = null; return renderPlanPanel(); }
+    html = `<h3>Room</h3><div class="row"><label>Loại phòng</label><select id="rType">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}" ${k === r.type ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`;
+  } else if (h && h.kind === 'wall' && r) {
+    html = `<h3>Wall</h3>${typeBtns(r.walls[h.edge])}`;
+  } else if (h && h.kind === 'sketch') {
+    const sk = plan.sketches.find(x => x.id === h.id);
+    if (sk) html = `<h3>Sketch</h3>${typeBtns(sk.type)}`;
+  } else if (h && h.kind === 'opening' && r && r.openings[h.idx]) {
+    const o = r.openings[h.idx];
     const seg = (key, opts) => `<div class="seg">${opts.map(([v, t]) => `<button class="btn small ${String(o[key]) === v ? 'on' : ''}" data-k="${key}" data-v="${v}">${t}</button>`).join('')}</div>`;
-    el.innerHTML = `<h3>${OPEN_NAME[o.type]}</h3><div class="kv"><span>Rộng</span><span>${(o.u2 - o.u1).toFixed(2)} m</span></div>
+    html = `<h3>${OPEN_NAME[o.type]}</h3>
       <div class="row"><label>Loại</label>${seg('type', [['door', 'Cửa đi'], ['window', 'Cửa sổ'], ['missing', 'Tường khuyết']])}</div>
-      ${o.type === 'door' ? `<div class="row"><label>Kiểu</label>${seg('kind', [['swing', 'Cánh mở'], ['sliding', 'Trượt']])}</div>
-      <div class="row"><label>Số cánh</label>${seg('double', [['false', 'Đơn'], ['true', 'Đôi']])}</div>
-      <div class="row"><label>Chiều mở</label>${seg('swing', [['in', 'Vào trong'], ['out', 'Ra ngoài']])}</div>
+      ${o.type === 'door' ? `<div class="row"><label>Loại cửa</label>${seg('double', [['false', 'Single'], ['true', 'Double']])}</div>
+      <div class="row"><label>Chiều mở</label>${seg('swing', [['in', 'Đẩy'], ['out', 'Kéo']])}</div>
       <div class="row"><label>Bản lề</label>${seg('hinge', [['left', 'Trái'], ['right', 'Phải']])}</div>
-      <div class="row"><label>Cửa chính</label>${seg('front', [['false', 'Không'], ['true', 'Có']])}</div>` : ''}
-      <p>⚠ Sửa ở 2D thì nhớ quay lại Roombox chỉnh cho khớp (đồng bộ 2 chiều).</p>
-      <button class="btn danger" id="oDel">Xoá</button>`;
+      <div class="row"><label>Front door</label>${seg('front', [['false', 'Không'], ['true', 'Có']])}</div>` : ''}`;
+    el.innerHTML = html; el.classList.remove('hidden');
     el.querySelectorAll('[data-k]').forEach(b2 => b2.onclick = () => { pushPlan(); const k = b2.dataset.k, v = b2.dataset.v; o[k] = v === 'true' ? true : v === 'false' ? false : v; renderPlanPanel(); });
-    $('#oDel').onclick = () => { pushPlan(); deleteHit(h); };
     return;
   }
-  if (h && h.kind === 'furn') {
-    const f = plan.furn.find(x => x.id === h.id); if (!f) { sel2 = null; return renderPlanPanel(); }
-    el.innerHTML = `<h3>${FURN_DEF[f.kind][0]}</h3>
-      <div class="row"><label>Rộng (m)</label><input type="number" step="0.05" id="fW" value="${f.w.toFixed(2)}"></div>
-      <div class="row"><label>Sâu (m)</label><input type="number" step="0.05" id="fH" value="${f.h.toFixed(2)}"></div>
-      <div class="row"><button class="btn" id="fRot">⟳ Xoay (R)</button><button class="btn danger" id="fDel">Xoá</button></div>
-      <p>Kéo ô vuông góc dưới phải để co giãn. Đo bồn tắm bằng thước <kbd>R</kbd> ở Roombox trước để nhập kích thước chuẩn.</p>`;
-    $('#fW').onchange = e => { pushPlan(); f.w = Math.max(.1, +e.target.value || f.w); };
-    $('#fH').onchange = e => { pushPlan(); f.h = Math.max(.1, +e.target.value || f.h); };
-    $('#fRot').onclick = rotateSel; $('#fDel').onclick = () => { pushPlan(); deleteHit(h); };
-    return;
-  }
-  el.innerHTML = `<h3>Mặt bằng 2D</h3>
-    <div class="kv"><span>Số phòng</span><span>${plan.rooms.length}</span><span>Thiết bị</span><span>${plan.furn.length}</span><span>Nét sketch</span><span>${plan.sketches.length}</span></div>
-    <hr><h3>Phím tắt</h3>
-    <p><kbd>Shift</kbd>+kéo: di chuyển phòng/cụm phòng<br><kbd>Ctrl</kbd>+kéo: di chuyển rời, không hút dính<br><kbd>V</kbd> chọn · <kbd>R</kbd> xoay 90° · <kbd>E</kbd> tẩy · <kbd>K</kbd> sketch<br><kbd>1</kbd>–<kbd>5</kbd> loại tường · <kbd>Delete</kbd> xoá · <kbd>Ctrl Z</kbd> hoàn tác<br>Lăn chuột: zoom · chuột phải/giữa hoặc Space+kéo: pan · <kbd>F</kbd>: vừa màn hình</p>
-    <hr><h3>Ký hiệu</h3>
-    <p>🟡 Tường vàng / vòng vàng: lệch nhẹ – kéo điểm góc theo đường đứt nét cho thẳng hàng.<br>Tên phòng màu đỏ: đang đè lên camera hoặc thiết bị.</p>`;
+  el.innerHTML = html; el.classList.toggle('hidden', !html);
+  const rt = $('#rType'); if (rt) rt.onchange = e => { pushPlan(); r.type = e.target.value; renderPlanPanel(); };
+  el.querySelectorAll('[data-wt]').forEach(b2 => b2.onclick = () => setWallType(+b2.dataset.wt));
 }
 function planKey(e, k) {
   if (e.ctrlKey && k === 'z') { e.preventDefault(); e.shiftKey ? redo2() : undo2(); return; }
@@ -1512,9 +1467,7 @@ function planKey(e, k) {
   switch (k) {
     case 'v': setTool2('select'); break;
     case 'e': setTool2('erase'); break;
-    case 'k': setTool2('sketch'); break;
     case 'r': rotateSel(); renderPlanPanel(); break;
-    case 'f': fitView(); break;
     case '1': case '2': case '3': case '4': case '5': setWallType(+k); break;
     case 'delete': case 'backspace': if (sel2) { pushPlan(); if (!deleteHit(sel2)) planHist.pop(); } break;
     case 'escape': sel2 = null; sketchStart = null; setTool2('select'); renderPlanPanel(); break;
@@ -1525,27 +1478,36 @@ function planKey(e, k) {
 /* =====================================================================
    KIỂM TRA BÀI
    ===================================================================== */
+const ZTYPE = { 'living room': 'living', bedroom: 'bedroom', 'master bedroom': 'bedroom', kitchen: 'kitchen', bathroom: 'bathroom', 'half bath': 'toilet', hallway: 'hallway', 'dining room': 'dining', closet: 'storage', pantry: 'storage', balcony: 'balcony' };
+function gtOf(c) {
+  if (c.gt) { const g = gtById(c.gt); return { pts: g.pts, h: g.h, nOpen: gtOpeningCount(g), type: g.type }; }
+  if (c.gtz) return { pts: c.gtz.pts, h: c.gtz.h, nOpen: c.gtz.nOpen, type: c.gtz.type };
+  return null;
+}
 function runCheck() {
   const items = [], add = (ok, t) => items.push([ok, t]);
   add(cams.every(camOk), 'Roombox: tất cả nhãn camera xanh (' + cams.filter(camOk).length + '/' + cams.length + ')');
-  cams.filter(c => c.gt && c.box.closed).forEach(c => {
-    const g = gtById(c.gt), a = Math.abs(polyArea2(c.box.pts)) / 2, ga = Math.abs(polyArea2(g.pts)) / 2, err = Math.abs(a - ga) / ga * 100;
-    add(err <= 3, `${c.name}: diện tích ${a.toFixed(2)} m² (sai lệch ${err.toFixed(1)}%)`);
+  cams.filter(c => gtOf(c) && c.box.closed).forEach(c => {
+    const g = gtOf(c), a = Math.abs(polyArea2(c.box.pts)) / 2, ga = Math.abs(polyArea2(g.pts)) / 2, err = Math.abs(a - ga) / ga * 100;
+    add(err <= 3, `${c.name}: diện tích ${fmtA(a)} (sai lệch ${err.toFixed(1)}%)`);
     add(c.box.pts.length === g.pts.length, `${c.name}: số góc ${c.box.pts.length}/${g.pts.length}`);
     const avgH = c.box.pts.reduce((s, p) => s + p.h, 0) / c.box.pts.length;
-    add(Math.abs(avgH - g.h) <= 0.08, `${c.name}: trần ${avgH.toFixed(2)} m`);
-    const go = gtOpeningCount(g); add(c.box.openings.length === go, `${c.name}: cửa/cửa sổ/tường khuyết ${c.box.openings.length}/${go}`);
+    add(Math.abs(avgH - g.h) <= 0.08, `${c.name}: trần ${fmtL(avgH)}`);
+    const go = g.nOpen; add(c.box.openings.length === go, `${c.name}: cửa/cửa sổ/tường khuyết ${c.box.openings.length}/${go}`);
   });
   const missing = cams.filter(c => !plan.rooms.some(r => r.camId === c.id));
   add(!missing.length, missing.length ? 'Chưa xuất 2D: ' + missing.map(c => c.name).join(', ') : 'Đã xuất tất cả camera sang 2D');
   const fronts = []; plan.rooms.forEach(r => r.openings.forEach(o => { if (o.front) fronts.push({ r, o }); }));
   let frontDown = false;
-  if (fronts.length !== 1) add(false, `Cần đúng 1 cửa chính (đang có ${fronts.length}) – đánh dấu “Cửa chính” khi chọn cửa ở Roombox`);
+  const isSample = cams.some(c => c.gt);
+  if (!isSample) { /* ảnh thật: không biết cửa chính */ }
+  else if (fronts.length !== 1) add(false, `Cần đúng 1 cửa chính (đang có ${fronts.length}) – đánh dấu “Cửa chính” khi chọn cửa ở Roombox`);
   else { const n = inwardNormal(fronts[0].r.pts, fronts[0].o.edge); frontDown = -n.y > 0.7; add(frontDown, 'Cửa chính quay xuống phía dưới bản vẽ'); }
   plan.rooms.forEach(r => {
     const c = cams.find(x => x.id === r.camId);
     if (labelBad(r)) add(false, `${roomName(r)} (${r.camId.toUpperCase()}): tên phòng đè lên camera/thiết bị`);
-    if (c && c.gt) { const g = gtById(c.gt); add(r.type === g.type, `${r.camId.toUpperCase()}: loại phòng “${TYPES[r.type]}”${r.type === g.type ? '' : ' – chưa đúng'}`); }
+    const gt = c && gtOf(c);
+    if (gt && gt.type) { const g = gt; add(r.type === g.type, `${r.camId.toUpperCase()}: loại phòng “${TYPES[r.type]}”${r.type === g.type ? '' : ' – chưa đúng'}`); }
     if (c && c.box.openings.length !== r.openings.length) add(false, `${r.camId.toUpperCase()}: số cửa ở 2D (${r.openings.length}) khác Roombox (${c.box.openings.length}) – cần đồng bộ`);
   });
   const balc = plan.rooms.find(r => { const c = cams.find(x => x.id === r.camId); return c && c.gt === 'balcony'; });
@@ -1560,8 +1522,18 @@ function runCheck() {
     const rc = cams.find(x => x.id === ref.camId);
     let worst = 0;
     plan.rooms.forEach(r => { const c = cams.find(x => x.id === r.camId); if (!c || !c.gt) return; const e = Math.hypot((r.cam.x - ref.cam.x) - (c.pos.x - rc.pos.x), (r.cam.y - ref.cam.y) - (c.pos.y - rc.pos.y)); worst = Math.max(worst, e); });
-    add(worst < 0.2, `Lắp ghép các phòng đúng vị trí (sai lệch lớn nhất ${worst.toFixed(2)} m)`);
-  } else add(false, 'Lắp ghép: cần xuất đủ phòng và xoay cửa chính xuống dưới để chấm');
+    add(worst < 0.2, `Lắp ghép các phòng đúng vị trí (sai lệch lớn nhất ${fmtL(worst)})`);
+  } else if (isSample) add(false, 'Lắp ghép: cần xuất đủ phòng và xoay cửa chính xuống dưới để chấm');
+  // lắp ghép ảnh thật: so khoảng cách giữa các camera (không phụ thuộc hướng xoay)
+  const zr = plan.rooms.filter(r => { const c = cams.find(x => x.id === r.camId); return c && c.gtz; });
+  if (!isSample && zr.length >= 2) {
+    let worst = 0;
+    for (let i = 0; i < zr.length; i++) for (let j = i + 1; j < zr.length; j++) {
+      const ci = cams.find(x => x.id === zr[i].camId).gtz.gpos, cj = cams.find(x => x.id === zr[j].camId).gtz.gpos;
+      worst = Math.max(worst, Math.abs(dist(zr[i].cam, zr[j].cam) - dist(ci, cj)));
+    }
+    add(worst < 0.3, `Lắp ghép ${zr.length} phòng: sai lệch khoảng cách camera lớn nhất ${fmtL(worst)}`);
+  }
   const pass = items.filter(i => i[0]).length;
   $('#checkBox').innerHTML = `<h2>Kết quả kiểm tra: ${pass}/${items.length} mục đạt</h2>` +
     items.map(([ok, t]) => `<div class="chk ${ok ? 'ok' : 'bad'}"><b>${ok ? '✓' : '✗'}</b><span>${t}</span></div>`).join('') +
@@ -1575,7 +1547,7 @@ $('#btnCheck').onclick = runCheck;
    ===================================================================== */
 $('#helpBox').innerHTML = `
 <h2>Floorplan Trainer – luyện dựng mặt bằng từ ảnh 360°</h2>
-<p>Căn hộ mẫu gồm 6 camera (mỗi camera là 1 “ảnh 360°” dựng bằng 3D). Bạn cũng có thể thêm ảnh 360° (equirectangular) của mình ở cột trái. Nút <b>Kiểm tra bài</b> sẽ chấm bài dựa trên số đo thật của căn hộ mẫu.</p>
+<p>Giao diện chính chỉ gồm các chức năng có trong mô tả bài test. Mọi công cụ hỗ trợ luyện tập (bộ ảnh 360° thật ZInD, căn hộ mẫu, Kiểm tra bài, đơn vị, lưu/mở bài) nằm trong menu <b>🎓 Luyện tập</b> – app thật không có. Để khép khung sàn: Alt+click lại vào góc đầu tiên.</p>
 <h4>1. Phím tắt tab Roombox</h4>
 <table>
 <tr><td><kbd>Alt</kbd> + Chuột trái</td><td>Chấm góc sàn mới / kéo chỉnh góc lệch / click vào góc để tắt-bật chuẩn 90°. Khi khung đã khép: Alt+click lên cạnh sàn để chèn góc.</td></tr>
@@ -1585,7 +1557,7 @@ $('#helpBox').innerHTML = `
 <tr><td><kbd>D</kbd> / <kbd>W</kbd> / <kbd>M</kbd> hoặc <kbd>A</kbd></td><td>Thêm cửa đi (click 2 góc trên khung) / cửa sổ (2 góc chéo) / tường khuyết</td></tr>
 <tr><td><kbd>1</kbd></td><td>Đổi loại ô mở đang chọn: Cửa đi → Cửa sổ → Tường khuyết</td></tr>
 <tr><td><kbd>E</kbd> + Chuột trái</td><td>Xoá góc / cửa / cửa sổ / tường khuyết đang trỏ vào</td></tr>
-<tr><td><kbd>Tab</kbd> · <kbd>S</kbd> · <kbd>Enter</kbd></td><td>Ẩn/hiện danh sách camera · AI Suggests · khép kín khung sàn</td></tr>
+<tr><td><kbd>Tab</kbd> · <kbd>S</kbd></td><td>Ẩn/hiện danh sách camera · AI Suggests</td></tr>
 <tr><td><kbd>Ctrl Z</kbd> / <kbd>Ctrl Shift Z</kbd></td><td>Hoàn tác / Làm lại</td></tr>
 <tr><td>Kéo chuột / lăn chuột</td><td>Nhìn quanh / zoom</td></tr>
 </table>
@@ -1593,7 +1565,7 @@ $('#helpBox').innerHTML = `
 <table>
 <tr><td><kbd>Shift</kbd> + kéo</td><td>Di chuyển phòng hoặc cả cụm phòng đã liên kết (có hút dính)</td></tr>
 <tr><td><kbd>Ctrl</kbd> + kéo</td><td>Di chuyển rời, không tự dính</td></tr>
-<tr><td><kbd>V</kbd> · <kbd>R</kbd> · <kbd>K</kbd></td><td>Chọn · Xoay 90° theo chiều kim đồng hồ · Sketch</td></tr>
+<tr><td><kbd>V</kbd> · <kbd>R</kbd></td><td>Chọn · Xoay 90° theo chiều kim đồng hồ</td></tr>
 <tr><td><kbd>1</kbd>…<kbd>5</kbd></td><td>Loại tường: 1 khuyết · 2 mỏng (lan can) · 3 thường · 4 dày · 5 rất dày</td></tr>
 <tr><td><kbd>E</kbd> / <kbd>Delete</kbd></td><td>Tẩy / xoá đối tượng đang chọn</td></tr>
 <tr><td>Nhấp đúp vào góc</td><td>Xoá điểm thừa (hoặc kéo chập vào góc kế bên)</td></tr>
@@ -1612,102 +1584,7 @@ $('#helpBox').innerHTML = `
 <div style="text-align:right;margin-top:10px"><button class="btn primary" onclick="this.closest('.modal').classList.remove('on')">Bắt đầu</button></div>`;
 $('#btnHelp').onclick = () => $('#helpModal').classList.add('on');
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('on'); }));
-$('#helpModal').classList.add('on');
-
-/* =====================================================================
-   TAB 3D – mô hình dollhouse dựng từ mặt bằng 2D
-   ===================================================================== */
-const d3Stage = $('#d3Stage');
-const d3r = new THREE.WebGLRenderer({ antialias: true });
-d3r.setPixelRatio(Math.min(devicePixelRatio, 2));
-d3r.shadowMap.enabled = true;
-d3Stage.prepend(d3r.domElement);
-const d3Scene = new THREE.Scene();
-const d3Cam = new THREE.PerspectiveCamera(45, 1, 0.05, 500);
-const d3Orbit = new OrbitControls(d3Cam, d3r.domElement);
-d3Orbit.enableDamping = true; d3Orbit.maxPolarAngle = Math.PI / 2 - 0.02;
-d3Scene.add(new THREE.HemisphereLight(0xffffff, 0x9a9488, 1.1));
-const d3Sun = new THREE.DirectionalLight(0xffffff, 1.6);
-d3Sun.castShadow = true; d3Sun.shadow.mapSize.set(2048, 2048);
-d3Scene.add(d3Sun, d3Sun.target);
-let d3Group = null, d3Center = new THREE.Vector3(), d3Size = 10;
-new ResizeObserver(() => { const W = d3Stage.clientWidth, H = d3Stage.clientHeight; if (!W || !H) return; d3r.setSize(W, H, false); d3r.domElement.style.width = W + 'px'; d3r.domElement.style.height = H + 'px'; d3Cam.aspect = W / H; d3Cam.updateProjectionMatrix(); }).observe(d3Stage);
-
-const FURN_H = { bathtub: .55, toilet: .42, sink: .85, shower: .06, stove: .9, fridge: 1.8, washer: .85, bed: .5, sofa: .8, table: .75 };
-const roomHeight = r => { const c = cams.find(x => x.id === r.camId); const p = c && c.box.pts; return p && p.length ? p.reduce((s, q) => s + q.h, 0) / p.length : 2.6; };
-function buildD3() {
-  if (d3Group) { d3Scene.remove(d3Group); d3Group.traverse(o => { o.geometry && o.geometry.dispose(); }); }
-  const G = d3Group = new THREE.Group();
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0xf3f1ec, roughness: .9 });
-  const capMat = new THREE.MeshStandardMaterial({ color: 0x3b3f4a, roughness: .9 });
-  const glassMat = new THREE.MeshStandardMaterial({ color: 0x9fd0ff, transparent: true, opacity: .35, depthWrite: false, side: THREE.DoubleSide });
-  const doorMat = new THREE.MeshStandardMaterial({ color: 0xa0784f, roughness: .7 });
-  const showCeil = $('#d3Ceil').checked;
-  // một đoạn tường dạng hộp nằm dọc theo cạnh a→b, từ u0 đến u1, cao y0→y1
-  const wallBox = (a, b, u0, u1, y0, y1, th, mat = wallMat) => {
-    const L = dist(a, b); if (u1 - u0 < 1e-3 || y1 - y0 < 1e-3) return;
-    const d = { x: (b.x - a.x) / L, y: (b.y - a.y) / L }, um = (u0 + u1) / 2;
-    const m = new THREE.Mesh(new THREE.BoxGeometry(u1 - u0 + (mat === wallMat ? th : 0), y1 - y0, th), mat);
-    m.position.set(a.x + d.x * um, (y0 + y1) / 2, a.y + d.y * um); m.rotation.y = Math.atan2(-d.y, d.x);
-    m.castShadow = m.receiveShadow = true; G.add(m);
-  };
-  const all = [];
-  for (const r of plan.rooms) {
-    const H = roomHeight(r); all.push(...r.pts);
-    const fg = new THREE.ShapeGeometry(new THREE.Shape(r.pts.map(p => new THREE.Vector2(p.x, -p.y)))); fg.rotateX(-Math.PI / 2);
-    const floor = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ color: TYPE_COL[r.type], roughness: .85, side: THREE.DoubleSide }));
-    floor.receiveShadow = true; G.add(floor);
-    if (showCeil) { const cg = fg.clone(); cg.translate(0, H, 0); G.add(new THREE.Mesh(cg, new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide }))); }
-    for (let i = 0; i < r.pts.length; i++) {
-      const t = r.walls[i]; if (t === 1) continue;
-      const [a, b] = edgePts(r, i), L = dist(a, b), th = WALL_W[t], h = t === 2 ? 1.05 : H;
-      const ops = r.openings.filter(o => o.edge === i).map(o => ({ ...o, u1: clamp(o.u1, 0, L), u2: clamp(o.u2, 0, L) })).sort((p, q) => p.u1 - q.u1);
-      let cur = 0;
-      for (const o of ops) {
-        wallBox(a, b, cur, o.u1, 0, h, th);
-        const bot = o.type === 'window' ? (o.bottom ?? .9) : 0;
-        const top = Math.min(h, o.type === 'missing' ? h : (o.top ?? (o.type === 'window' ? 2.1 : 2.1)));
-        wallBox(a, b, o.u1, o.u2, 0, bot, th);
-        wallBox(a, b, o.u1, o.u2, top, h, th);
-        if (o.type === 'window') wallBox(a, b, o.u1, o.u2, bot, top, 0.02, glassMat);
-        if (o.type === 'door') wallBox(a, b, o.u1 + .02, o.u2 - .02, 0, top - .02, 0.03, doorMat);
-        cur = Math.max(cur, o.u2);
-      }
-      wallBox(a, b, cur, L, 0, h, th);
-    }
-    // camera
-    const cm = new THREE.Mesh(new THREE.SphereGeometry(.12, 16, 12), new THREE.MeshStandardMaterial({ color: 0x2f6bff, emissive: 0x1a3a99 }));
-    cm.position.set(r.cam.x, 1.45, r.cam.y); G.add(cm);
-  }
-  for (const s of plan.sketches) if (s.type !== 1) wallBox(s.a, s.b, 0, dist(s.a, s.b), 0, s.type === 2 ? 1.05 : 2.4, WALL_W[s.type]);
-  if ($('#d3Furn').checked) for (const f of plan.furn) {
-    const h = FURN_H[f.kind] || .7;
-    const m = new THREE.Mesh(new THREE.BoxGeometry(f.w, h, f.h), new THREE.MeshStandardMaterial({ color: f.kind === 'bed' || f.kind === 'sofa' ? 0x7d8db0 : f.kind === 'table' ? 0x8a6a4a : 0xfafafa, roughness: .6 }));
-    m.position.set(f.x, h / 2, f.y); m.rotation.y = -f.rot * DEG; m.castShadow = m.receiveShadow = true; G.add(m);
-  }
-  // nền
-  if (all.length) {
-    const x0 = Math.min(...all.map(p => p.x)), x1 = Math.max(...all.map(p => p.x)), y0 = Math.min(...all.map(p => p.y)), y1 = Math.max(...all.map(p => p.y));
-    d3Center.set((x0 + x1) / 2, 0, (y0 + y1) / 2); d3Size = Math.max(x1 - x0, y1 - y0, 4);
-  }
-  const base = new THREE.Mesh(new THREE.PlaneGeometry(d3Size * 4, d3Size * 4), new THREE.MeshStandardMaterial({ color: document.body.classList.contains('dark') ? 0x22252c : 0xe6e8ec }));
-  base.rotation.x = -Math.PI / 2; base.position.set(d3Center.x, -0.01, d3Center.z); base.receiveShadow = true; G.add(base);
-  d3Sun.position.set(d3Center.x + d3Size, d3Size * 1.5, d3Center.z + d3Size * .6); d3Sun.target.position.copy(d3Center);
-  Object.assign(d3Sun.shadow.camera, { left: -d3Size, right: d3Size, top: d3Size, bottom: -d3Size, far: d3Size * 5 }); d3Sun.shadow.camera.updateProjectionMatrix();
-  d3Scene.background = new THREE.Color(document.body.classList.contains('dark') ? 0x16181d : 0xf3f4f7);
-  d3Scene.add(G);
-  $('#d3Hint').textContent = plan.rooms.length ? 'Chuột trái: xoay · chuột phải: kéo · lăn chuột: zoom · mô hình dựng từ mặt bằng 2D' : 'Chưa có phòng – dựng khung ở Roombox rồi bấm “Export to 2D”';
-}
-function d3View(top) {
-  d3Orbit.target.copy(d3Center);
-  if (top) d3Cam.position.set(d3Center.x, d3Size * 1.9, d3Center.z + 0.01);
-  else d3Cam.position.set(d3Center.x + d3Size * .7, d3Size * 1.0, d3Center.z + d3Size * 1.1);
-  d3Orbit.update();
-}
-let d3First = true;
-$('#d3Reset').onclick = () => d3View(false);
-$('#d3Top').onclick = () => d3View(true);
-$('#d3Ceil').onchange = buildD3; $('#d3Furn').onchange = buildD3;
+try { if (!localStorage.getItem('fpt-help-seen')) { $('#helpModal').classList.add('on'); localStorage.setItem('fpt-help-seen', '1'); } } catch (e) { $('#helpModal').classList.add('on'); }
 
 /* =====================================================================
    CHUNG: tab, theme, bàn phím, vòng lặp
@@ -1716,13 +1593,15 @@ let activeTab = 'rb';
 function setTab(t) {
   activeTab = t;
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-  $('#viewRb').classList.toggle('on', t === 'rb'); $('#viewPlan').classList.toggle('on', t === 'plan'); $('#viewD3').classList.toggle('on', t === 'd3');
+  $('#viewRb').classList.toggle('on', t === 'rb'); $('#viewPlan').classList.toggle('on', t === 'plan');
   rb.keys.clear(); keys2.clear();
   if (t === 'plan') renderPlanPanel();
-  if (t === 'd3') { buildD3(); if (d3First) { d3View(false); d3First = false; } }
 }
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
 $('#order').onclick = () => { document.body.classList.toggle('dark'); readTheme(); };
+const unitBtn = () => $('#btnUnit').textContent = '📏 Đơn vị: ' + (UNIT === 'm' ? 'm' : 'ft-in');
+$('#btnUnit').onclick = () => { UNIT = UNIT === 'm' ? 'ft' : 'm'; try { localStorage.setItem('fpt-unit', UNIT); } catch (e) { } unitBtn(); changed(); if (activeTab === 'plan') renderPlanPanel(); };
+unitBtn();
 
 addEventListener('keydown', e => {
   if (e.key === 'Alt') e.preventDefault();
@@ -1744,14 +1623,9 @@ addEventListener('keyup', e => {
 });
 addEventListener('blur', () => { rb.keys.clear(); keys2.clear(); rb.mod = { alt: false, shift: false, ctrl: false }; });
 
-function hint2() {
-  const t = { select: 'Click chọn · Shift+kéo phòng: di chuyển cụm · Ctrl+kéo: rời · R xoay · 1–5 loại tường', erase: 'Tẩy: click vào thiết bị / nét sketch / cửa / phòng để xoá', sketch: 'Sketch: click từng điểm · chuột phải / Esc / nhấp đúp để kết thúc · sau đó chọn nét và nhấn 1' }[tool2];
-  $('#planHint').textContent = t;
-}
 function loop() {
   if (activeTab === 'rb') rbFrame();
-  else if (activeTab === 'plan') { draw2D(); hint2(); }
-  else { d3Orbit.update(); d3r.render(d3Scene, d3Cam); }
+  else draw2D();
   requestAnimationFrame(loop);
 }
 // khôi phục bài làm đã tự lưu (ảnh 360° không lưu được, cần gán lại)
