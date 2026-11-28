@@ -3,66 +3,175 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Draw3D</title>
+<title>Floorplan Trainer</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 100%; height: 100%; overflow: hidden; font-family: system-ui, sans-serif; background: #1e1f24; color: #e8e8ea; }
-  #app { position: fixed; inset: 0; }
-  #toolbar {
-    position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
-    display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center;
-    background: rgba(40,42,50,.92); border: 1px solid #3a3d48; border-radius: 12px;
-    padding: 8px 10px; max-width: calc(100% - 24px); z-index: 10; box-shadow: 0 6px 24px rgba(0,0,0,.35);
-  }
-  .sep { width: 1px; height: 26px; background: #444856; margin: 0 4px; }
-  button.tool {
-    background: #2d3039; color: #e8e8ea; border: 1px solid #3f4350; border-radius: 8px;
-    padding: 7px 10px; font-size: 13px; cursor: pointer; white-space: nowrap;
-  }
-  button.tool:hover { background: #383c48; }
-  button.tool.active { background: #4f7cff; border-color: #4f7cff; color: #fff; }
-  label.opt { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #b9bcc6; }
-  input[type=color] { width: 32px; height: 28px; border: none; background: none; cursor: pointer; }
-  input[type=range] { width: 80px; }
-  #help {
-    position: fixed; left: 12px; bottom: 12px; font-size: 12px; line-height: 1.6;
-    background: rgba(40,42,50,.85); border: 1px solid #3a3d48; border-radius: 10px; padding: 10px 12px; color: #b9bcc6; z-index: 10;
-  }
-  #help b { color: #e8e8ea; }
-  #status { position: fixed; right: 12px; bottom: 12px; font-size: 12px; background: rgba(40,42,50,.85); border: 1px solid #3a3d48; border-radius: 10px; padding: 8px 12px; z-index: 10; }
-  @media (max-width: 700px) { #help { display: none; } }
+:root{
+  --bg:#eef0f4; --panel:#ffffff; --panel2:#f5f6f9; --line:#dde0e7; --text:#1d2230; --muted:#6b7285;
+  --accent:#2f6bff; --ok:#1fae5b; --bad:#e5484d; --warn:#f0a020;
+  --canvas:#fbfbfd; --grid:#eff1f5; --grid2:#e0e3ea; --wall:#262b38;
+}
+body.dark{
+  --bg:#14161b; --panel:#1d2027; --panel2:#252932; --line:#333845; --text:#e6e8ee; --muted:#99a0b1;
+  --canvas:#181a20; --grid:#1f2229; --grid2:#2a2e38; --wall:#e9ebf1;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+button,select,input{font:inherit;color:inherit}
+header{height:50px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+#order{font-weight:700;cursor:pointer;padding:5px 9px;border-radius:7px;background:var(--panel2);border:1px solid var(--line)}
+#order:hover{border-color:var(--accent)}
+.tabs{display:flex;gap:4px;background:var(--panel2);padding:3px;border-radius:9px;border:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:5px 16px;border-radius:7px;cursor:pointer;font-weight:600}
+.tabs button.on{background:var(--accent);color:#fff}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel2);padding:6px 11px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.on kbd{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.45);color:#fff}
+.btn.small{padding:3px 8px;font-size:12px}
+.btn.danger{color:var(--bad)}
+main{flex:1;position:relative;min-height:0}
+.view{position:absolute;inset:0;display:none}
+.view.on{display:flex}
+.side{width:210px;flex:none;background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:10px}
+.side.hidden{display:none}
+.side h3,.panel h3{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:4px 0 8px}
+.camItem{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent;margin-bottom:4px}
+.camItem:hover{background:var(--panel2)}
+.camItem.on{border-color:var(--accent);background:var(--panel2)}
+.camTag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;color:#fff;background:#8a90a0}
+.camTag.ok{background:var(--ok)} .camTag.bad{background:var(--bad)}
+.camItem small{color:var(--muted);margin-left:auto;font-size:11px}
+.stage{flex:1;position:relative;min-width:0;overflow:hidden}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.panel{width:280px;flex:none;background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:12px}
+.panel .row{display:flex;align-items:center;gap:8px;margin:7px 0;flex-wrap:wrap}
+.panel .row label{min-width:78px;color:var(--muted)}
+.panel select,.panel input[type=text],.panel input[type=number]{flex:1;min-width:0;padding:5px 7px;border-radius:6px;border:1px solid var(--line);background:var(--panel2)}
+.panel .seg{display:flex;gap:4px;flex-wrap:wrap}
+.panel hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.panel p{color:var(--muted);margin:6px 0}
+.kv{display:grid;grid-template-columns:1fr auto;gap:3px 10px;margin:6px 0}
+.kv span:nth-child(odd){color:var(--muted)}
+kbd{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;background:var(--panel2);font:11px/16px ui-monospace,Consolas,monospace;text-align:center}
+#rbLabels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;transform:translate(-50%,-50%);font:600 11px/1.2 system-ui;background:rgba(10,14,22,.72);color:#fff;padding:2px 6px;border-radius:4px;white-space:nowrap}
+.lbl.ruler{background:#d9a400;color:#111}
+.lbl.warn{background:#d98b00}
+.lbl.bad{background:#d23b3f}
+.lbl.op{background:rgba(255,140,30,.9)}
+#banner{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(10,14,22,.82);color:#fff;padding:7px 14px;border-radius:8px;font-weight:600;pointer-events:none;display:none;white-space:nowrap}
+#magBox{position:absolute;right:16px;bottom:16px;width:180px;height:180px;border:2px solid #fff;border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.5);pointer-events:none}
+#magBox::before,#magBox::after{content:"";position:absolute;background:rgba(255,60,60,.9)}
+#magBox::before{left:50%;top:30%;bottom:30%;width:1px}
+#magBox::after{top:50%;left:30%;right:30%;height:1px}
+#magBtn{position:absolute;right:16px;bottom:204px}
+#rbHint{position:absolute;left:12px;bottom:12px;background:rgba(10,14,22,.78);color:#dfe3ec;padding:8px 11px;border-radius:8px;font-size:12px;line-height:1.7;max-width:430px}
+#rbHint kbd{background:#2a2f3a;border-color:#465063;color:#fff}
+.tool2{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.tool2 .btn{text-align:left}
+.tool2 .sepl{height:1px;background:var(--line);margin:3px 0}
+#planHint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:6px 12px;border-radius:8px;color:var(--muted);font-size:12px;white-space:nowrap}
+#menuExport{position:absolute;right:12px;top:52px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.15);display:none;z-index:20;overflow:hidden}
+#menuExport button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 14px;cursor:pointer}
+#menuExport button:hover{background:var(--panel2)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50}
+.modal.on{display:flex}
+.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;max-width:860px;width:calc(100% - 32px);max-height:calc(100% - 40px);overflow:auto;padding:20px 22px}
+.modal h2{font-size:18px;margin-bottom:10px}
+.modal h4{margin:14px 0 6px}
+.modal table{border-collapse:collapse;width:100%;margin:4px 0 8px}
+.modal td{border-bottom:1px solid var(--line);padding:5px 6px;vertical-align:top}
+.modal td:first-child{white-space:nowrap;width:190px}
+.modal ol{padding-left:20px} .modal li{margin:4px 0}
+.chk{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
+.chk b{width:18px;flex:none}
+.chk.ok b{color:var(--ok)} .chk.bad b{color:var(--bad)}
+#toast{position:fixed;left:50%;top:62px;transform:translateX(-50%);background:#20242e;color:#fff;padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
+#toast.on{opacity:1}
 </style>
 </head>
 <body>
-<div id="app"></div>
-
-<div id="toolbar">
-  <button class="tool active" data-tool="select" title="Chọn / di chuyển (V)">🖱️ Chọn</button>
-  <button class="tool" data-tool="pen" title="Bút vẽ 3D (P)">✏️ Bút</button>
-  <div class="sep"></div>
-  <button class="tool" data-tool="box" title="Hình hộp">⬛ Hộp</button>
-  <button class="tool" data-tool="sphere" title="Hình cầu">⚪ Cầu</button>
-  <button class="tool" data-tool="cylinder" title="Hình trụ">🛢️ Trụ</button>
-  <button class="tool" data-tool="cone" title="Hình nón">🔺 Nón</button>
-  <button class="tool" data-tool="torus" title="Hình xuyến">🍩 Xuyến</button>
-  <div class="sep"></div>
-  <label class="opt">Màu <input type="color" id="color" value="#4f9dff" /></label>
-  <label class="opt">Nét <input type="range" id="width" min="0.01" max="0.3" step="0.01" value="0.05" /></label>
-  <div class="sep"></div>
-  <button class="tool" id="undo" title="Hoàn tác (Ctrl+Z)">↶ Hoàn tác</button>
-  <button class="tool" id="delete" title="Xoá đối tượng đang chọn (Delete)">🗑️ Xoá</button>
-  <button class="tool" id="clear" title="Xoá tất cả">🧹 Xoá hết</button>
-  <button class="tool" id="png" title="Xuất ảnh PNG">📷 PNG</button>
-  <button class="tool" id="glb" title="Xuất mô hình GLB">💾 GLB</button>
+<header>
+  <div id="order" title="Click để bật/tắt Dark Mode">#ORD-240581</div>
+  <div class="tabs">
+    <button data-tab="rb" class="on">Roombox</button>
+    <button data-tab="plan">2D</button>
+    <button data-tab="d3">3D</button>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn" id="btnNew" title="Xoá bài làm, bắt đầu lại">🆕 Làm lại</button>
+  <button class="btn" id="btnOpen" title="Mở file bài làm .json">📂 Mở bài</button>
+  <button class="btn" id="btnSave" title="Lưu bài làm ra file .json (bài cũng tự lưu trong trình duyệt)">💾 Lưu bài</button>
+  <button class="btn" id="btnHelp">❔ Hướng dẫn</button>
+  <button class="btn" id="btnCheck">✅ Kiểm tra bài</button>
+  <button class="btn primary" id="btnExport">Export to 2D ▾</button>
+</header>
+<div id="menuExport">
+  <button data-exp="all">All cameras separately</button>
+  <button data-exp="current">Current camera</button>
 </div>
 
-<div id="help">
-  <b>Chuột trái</b>: vẽ / đặt hình / chọn<br>
-  <b>Chuột phải</b>: xoay camera · <b>Lăn chuột</b>: zoom · <b>Chuột giữa</b>: kéo<br>
-  Khi đã chọn: <b>W</b> di chuyển · <b>E</b> xoay · <b>R</b> co giãn<br>
-  <b>V</b> chọn · <b>P</b> bút · <b>Delete</b> xoá · <b>Ctrl+Z</b> hoàn tác
-</div>
-<div id="status">Công cụ: Chọn</div>
+<main>
+  <!-- ============ ROOMBOX ============ -->
+  <section class="view on" id="viewRb">
+    <aside class="side" id="camList"></aside>
+    <div class="stage" id="rbStage">
+      <div id="rbLabels"></div>
+      <div id="banner"></div>
+      <div id="rbHint">
+        <kbd>Alt</kbd>+click: chấm góc sàn · kéo góc · bật/tắt khoá 90°&nbsp; <kbd>Shift</kbd>+click: extrusion<br>
+        <kbd>X</kbd>+kéo: trần · kéo điểm/cạnh xanh lá: trần dốc · <kbd>R</kbd>+click: thước · <kbd>Shift</kbd><kbd>R</kbd>+click: xoá thước<br>
+        <kbd>D</kbd> cửa đi · <kbd>W</kbd> cửa sổ · <kbd>M</kbd>/<kbd>A</kbd> tường khuyết · <kbd>1</kbd> đổi loại · <kbd>E</kbd>+click: xoá<br>
+        <kbd>Tab</kbd> camera · <kbd>S</kbd> AI Suggest · <kbd>Enter</kbd> khép phòng · <kbd>Ctrl Z</kbd>/<kbd>Ctrl Shift Z</kbd>
+      </div>
+      <button class="btn small" id="magBtn">🔍 Kính lúp: bật</button>
+      <div id="magBox"></div>
+    </div>
+    <aside class="panel" id="rbPanel"></aside>
+  </section>
+
+  <!-- ============ 2D ============ -->
+  <section class="view" id="viewPlan">
+    <div class="stage" id="planStage">
+      <canvas id="planCanvas"></canvas>
+      <div class="tool2">
+        <button class="btn on" data-t2="select">🖱️ Chọn <kbd>V</kbd></button>
+        <button class="btn" data-t2="erase">🧽 Tẩy <kbd>E</kbd></button>
+        <button class="btn" data-t2="sketch">✏️ Sketch <kbd>K</kbd></button>
+        <div class="sepl"></div>
+        <select class="btn" id="furnSel"><option value="">＋ Thêm thiết bị…</option></select>
+        <div class="sepl"></div>
+        <button class="btn" id="btnFit">⤢ Vừa màn hình <kbd>F</kbd></button>
+        <button class="btn" id="btnUndo2">↶ Hoàn tác</button>
+        <button class="btn" id="btnPng">📷 Xuất PNG</button>
+      </div>
+      <div id="planHint"></div>
+    </div>
+    <aside class="panel" id="planPanel"></aside>
+  </section>
+
+  <!-- ============ 3D (dollhouse) ============ -->
+  <section class="view" id="viewD3">
+    <div class="stage" id="d3Stage">
+      <div class="tool2">
+        <button class="btn" id="d3Reset">⤢ Góc nhìn mặc định</button>
+        <button class="btn" id="d3Top">⬇ Nhìn từ trên</button>
+        <label class="btn"><input type="checkbox" id="d3Ceil"> Hiện trần</label>
+        <label class="btn"><input type="checkbox" id="d3Furn" checked> Hiện thiết bị</label>
+      </div>
+      <div id="d3Hint" style="position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:6px 12px;border-radius:8px;color:var(--muted);font-size:12px;white-space:nowrap">Chuột trái: xoay · chuột phải: kéo · lăn chuột: zoom · mô hình dựng từ mặt bằng 2D</div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="helpModal"><div class="box" id="helpBox"></div></div>
+<div class="modal" id="checkModal"><div class="box" id="checkBox"></div></div>
+<div id="toast"></div>
+<input type="file" id="panoFile" accept="image/*" multiple hidden />
+<input type="file" id="jsonFile" accept=".json,application/json" hidden />
 
 <script type="importmap">
 { "imports": {
@@ -73,283 +182,1582 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { TransformControls } from 'three/addons/controls/TransformControls.js';
-import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 
-// ---------- Scene ----------
-const container = document.getElementById('app');
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+/* =====================================================================
+   TIỆN ÍCH
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const DEG = Math.PI / 180;
+const rot2 = (p, a) => { const c = Math.cos(a), s = Math.sin(a); return { x: p.x * c - p.y * s, y: p.x * s + p.y * c }; };
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const uid = () => Math.random().toString(36).slice(2, 9);
+function polyArea2(pts) { let a = 0; for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; a += p.x * q.y - q.x * p.y; } return a; }
+function inwardNormal(pts, i) {
+  const a = pts[i], b = pts[(i + 1) % pts.length];
+  const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, s = polyArea2(pts) > 0 ? 1 : -1;
+  return { x: -dy / L * s, y: dx / L * s };
+}
+function pointInPoly(p, pts) {
+  let ins = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const a = pts[i], b = pts[j];
+    if ((a.y > p.y) !== (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) ins = !ins;
+  }
+  return ins;
+}
+function distSeg(p, a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy;
+  const t = L2 ? clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / L2, 0, 1) : 0;
+  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+}
+function centroid(pts) {
+  let A = 0, cx = 0, cy = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i], q = pts[(i + 1) % pts.length], f = p.x * q.y - q.x * p.y;
+    A += f; cx += (p.x + q.x) * f; cy += (p.y + q.y) * f;
+  }
+  if (Math.abs(A) < 1e-9) return { x: pts[0].x, y: pts[0].y };
+  return { x: cx / (3 * A), y: cy / (3 * A) };
+}
+function cornerAngle(pts, i) {
+  const n = pts.length, p = pts[i], a = pts[(i - 1 + n) % n], b = pts[(i + 1) % n];
+  const v1 = { x: a.x - p.x, y: a.y - p.y }, v2 = { x: b.x - p.x, y: b.y - p.y };
+  const d = (v1.x * v2.x + v1.y * v2.y) / ((Math.hypot(v1.x, v1.y) * Math.hypot(v2.x, v2.y)) || 1);
+  return Math.acos(clamp(d, -1, 1)) / DEG;
+}
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
+const isTyping = e => ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName);
+
+const TYPES = { living: 'Phòng khách', bedroom: 'Phòng ngủ', kitchen: 'Bếp', bathroom: 'Phòng tắm', toilet: 'WC', hallway: 'Hành lang', balcony: 'Ban công (Balcony)', dining: 'Phòng ăn', storage: 'Kho', other: 'Khác' };
+const TYPE_COL = { living: '#f4d29b', bedroom: '#bcd4f6', kitchen: '#c8ebc0', bathroom: '#b6e3ec', toilet: '#b6e3ec', hallway: '#e6dfcf', balcony: '#d9d9d9', dining: '#f1cccc', storage: '#e0d4f0', other: '#e7e7e7' };
+const FURN_DEF = { bathtub: ['Bồn tắm', 1.7, 0.75], toilet: ['Bồn cầu', 0.4, 0.65], sink: ['Lavabo', 0.55, 0.42], shower: ['Khay tắm đứng', 0.9, 0.9], stove: ['Bếp nấu', 0.6, 0.6], fridge: ['Tủ lạnh', 0.7, 0.7], washer: ['Máy giặt', 0.6, 0.6], bed: ['Giường', 1.6, 2.0], sofa: ['Sofa', 2.0, 0.9], table: ['Bàn', 1.2, 0.8] };
+const WALL_W = [0, 0.02, 0.06, 0.12, 0.2, 0.3];
+const WALL_NAME = ['', '1 · Tường khuyết', '2 · Mỏng (Thin)', '3 · Thường', '4 · Dày', '5 · Rất dày'];
+const OPEN_NAME = { door: 'Cửa đi', window: 'Cửa sổ', missing: 'Tường khuyết' };
+
+/* =====================================================================
+   CĂN HỘ MẪU (ground truth) – mét, mặt bằng x→phải, y→xuống
+   ===================================================================== */
+const P = a => a.map(([x, y]) => ({ x, y }));
+const GT = [
+  { id: 'living',  type: 'living',   h: 2.8, floor: 'wood',     wall: 0xd9d1c4, cam: [2.7, 2.1],  pts: P([[0, 0], [6, 0], [6, 4.5], [0, 4.5]]) },
+  { id: 'kitchen', type: 'kitchen',  h: 2.8, floor: 'tile',     wall: 0xcfdcd6, cam: [7.3, 1.7],  pts: P([[6, 0], [9, 0], [9, 3], [6, 3]]) },
+  { id: 'hall',    type: 'hallway',  h: 2.6, floor: 'tile2',    wall: 0xd8cfbf, cam: [6.75, 5.0], pts: P([[6, 3], [7.5, 3], [7.5, 7], [6, 7]]) },
+  { id: 'bath',    type: 'bathroom', h: 2.5, floor: 'black',    wall: 0xcbd7e2, cam: [8.6, 4.4],  pts: P([[7.5, 3], [9.5, 3], [9.5, 5.5], [7.5, 5.5]]) },
+  { id: 'bed',     type: 'bedroom',  h: 2.8, floor: 'wood2',    wall: 0xd6cbd9, cam: [2.4, 6.1],  pts: P([[0, 4.5], [6, 4.5], [6, 7], [4.5, 7], [4.5, 8], [0, 8]]) },
+  { id: 'balcony', type: 'balcony',  h: 2.8, floor: 'concrete', wall: 0xcac6be, cam: [3.0, -0.8], rail: [0, 1, 3], pts: P([[1, -1.5], [5, -1.5], [5, 0], [1, 0]]) },
+];
+const GT_OPEN = [
+  { a: [2, 0], b: [3.6, 0], kind: 'door', top: 2.1, double: true, into: [2.8, 0.6] },
+  { a: [0, 1.2], b: [0, 3.0], kind: 'window', bottom: 0.9, top: 2.2 },
+  { a: [6, 0.6], b: [6, 2.6], kind: 'missing', top: 2.8 },
+  { a: [7, 0], b: [8.4, 0], kind: 'window', bottom: 1.05, top: 2.2 },
+  { a: [6, 3.4], b: [6, 4.25], kind: 'door', top: 2.1, into: [5.5, 3.8] },
+  { a: [6.3, 7], b: [7.2, 7], kind: 'door', top: 2.1, front: true },
+  { a: [7.5, 4.5], b: [7.5, 5.3], kind: 'door', top: 2.1, into: [8, 4.9] },
+  { a: [6, 5.6], b: [6, 6.45], kind: 'door', top: 2.1, into: [5.5, 6] },
+  { a: [1, 8], b: [3, 8], kind: 'window', bottom: 0.9, top: 2.2 },
+  { a: [9.5, 4.1], b: [9.5, 4.9], kind: 'window', bottom: 1.4, top: 2.05 },
+].map(o => ({ ...o, a: { x: o.a[0], y: o.a[1] }, b: { x: o.b[0], y: o.b[1] }, bottom: o.bottom || 0 }));
+// đồ nội thất: [x1,y1,x2,y2,cao,màu,y0]
+const GT_FURN = [
+  [0.1, 1.0, 1.0, 3.2, 0.85, 0x5d6b7a], [1.5, 1.6, 2.2, 2.6, 0.45, 0x7a5a3c], [1.5, 4.1, 3.5, 4.5, 0.5, 0x3a3a3a], [5.6, 0.05, 5.95, 0.4, 1.3, 0x3e7d3a],
+  [6.0, 0.0, 9.0, 0.6, 0.9, 0xeeeeee], [8.4, 0.6, 9.0, 2.2, 0.9, 0xeeeeee], [8.3, 2.3, 9.0, 2.95, 1.8, 0xb8bcc2],
+  [7.15, 6.0, 7.5, 6.9, 1.0, 0x8a6a4a],
+  [7.55, 3.05, 9.25, 3.8, 0.55, 0xfafafa], [9.05, 5.0, 9.5, 5.45, 0.42, 0xffffff], [8.2, 5.05, 8.8, 5.5, 0.85, 0xf1f1f1],
+  [0.0, 5.2, 2.0, 6.8, 0.55, 0x9aa6c4], [0.0, 5.2, 0.08, 6.8, 1.1, 0x5b4636], [3.4, 7.4, 4.5, 8.0, 2.2, 0x9b7b5a], [4.6, 4.55, 5.6, 5.1, 0.75, 0x6f5843],
+  [1.1, -1.4, 1.5, -1.0, 0.6, 0x3e7d3a], [4.3, -1.3, 4.9, -0.7, 0.75, 0x707070],
+];
+const gtById = id => GT.find(r => r.id === id);
+function openingsOnEdge(a, b, list) {
+  const L = dist(a, b), d = { x: (b.x - a.x) / L, y: (b.y - a.y) / L }, out = [];
+  for (const o of list) {
+    const on = p => Math.abs((p.x - a.x) * d.y - (p.y - a.y) * d.x) < 1e-3;
+    if (!on(o.a) || !on(o.b)) continue;
+    const ta = (o.a.x - a.x) * d.x + (o.a.y - a.y) * d.y, tb = (o.b.x - a.x) * d.x + (o.b.y - a.y) * d.y;
+    const u1 = Math.min(ta, tb), u2 = Math.max(ta, tb);
+    if (u1 < -1e-3 || u2 > L + 1e-3) continue;
+    out.push({ ...o, u1, u2 });
+  }
+  return out.sort((p, q) => p.u1 - q.u1);
+}
+function gtOpeningCount(room) { let c = 0; room.pts.forEach((p, i) => c += openingsOnEdge(p, room.pts[(i + 1) % room.pts.length], GT_OPEN).length); return c; }
+
+/* =====================================================================
+   DỰNG CẢNH 3D (thay cho ảnh 360°)
+   ===================================================================== */
+function makeTex(kind) {
+  const s = 256, c = document.createElement('canvas'); c.width = c.height = s;
+  const g = c.getContext('2d'); let rep = 1;
+  if (kind === 'wood' || kind === 'wood2') {
+    const [hue, sat, lig] = kind === 'wood' ? [28, 42, 40] : [34, 40, 60];
+    for (let i = 0; i < 8; i++) {
+      g.fillStyle = `hsl(${hue},${sat}%,${lig + Math.random() * 8 - 4}%)`; g.fillRect(0, i * 32, s, 32);
+      g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(0, i * 32, s, 2); g.fillRect(Math.random() * s, i * 32, 2, 32);
+    }
+    rep = 1.6;
+  } else if (kind === 'concrete') {
+    g.fillStyle = '#9b9a95'; g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 4000; i++) { g.fillStyle = Math.random() < .5 ? 'rgba(0,0,0,.07)' : 'rgba(255,255,255,.07)'; g.fillRect(Math.random() * s, Math.random() * s, 2, 2); }
+    rep = 2;
+  } else {
+    const [bg, gr] = kind === 'black' ? ['#232428', '#62646b'] : kind === 'tile' ? ['#d9dadc', '#aeb0b5'] : ['#d6cab3', '#ab9d83'];
+    g.fillStyle = bg; g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 30; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .05})`; g.fillRect(Math.random() * s, Math.random() * s, 30, 30); }
+    g.fillStyle = gr; g.fillRect(0, 0, s, 5); g.fillRect(0, 0, 5, s);
+    rep = kind === 'black' ? 0.3 : 0.6;
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / rep, 1 / rep);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+function boxMesh(cx, cy, cz, sx, sy, sz, color, rotY = 0, mat) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat || new THREE.MeshStandardMaterial({ color, roughness: .8 }));
+  m.position.set(cx, cy, cz); m.rotation.y = rotY; return m;
+}
+function wallQuad(a, b, u0, u1, y0, y1, mat, left, off = 0, nrm = null) {
+  const L = dist(a, b), d = { x: (b.x - a.x) / L, y: (b.y - a.y) / L };
+  const ox = nrm ? nrm.x * off : 0, oz = nrm ? nrm.y * off : 0;
+  const pa = { x: a.x + d.x * u0 + ox, y: a.y + d.y * u0 + oz }, pb = { x: a.x + d.x * u1 + ox, y: a.y + d.y * u1 + oz };
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([pa.x, y0, pa.y, pb.x, y0, pb.y, pb.x, y1, pb.y, pa.x, y1, pa.y], 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute([u0, y0, u1, y0, u1, y1, u0, y1], 2));
+  g.setIndex(left ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]);
+  g.computeVertexNormals();
+  return new THREE.Mesh(g, mat);
+}
+function buildWorld() {
+  const W = new THREE.Group();
+  W.add(new THREE.HemisphereLight(0xffffff, 0x8f8676, 0.65));
+  const d1 = new THREE.DirectionalLight(0xfff4e6, 0.9); d1.position.set(6, 9, 4); W.add(d1);
+  const d2 = new THREE.DirectionalLight(0xe6eeff, 0.45); d2.position.set(-7, 6, -2); W.add(d2);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshLambertMaterial({ color: 0x8ea17a }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -9; W.add(ground);
+  const baseMat = new THREE.MeshStandardMaterial({ color: 0x4a4540, roughness: .7 });
+  const ceilMat = new THREE.MeshStandardMaterial({ color: 0xf2f2ef, roughness: 1, side: THREE.DoubleSide });
+
+  for (const r of GT) {
+    const n = r.pts.length, left = polyArea2(r.pts) > 0;
+    const wallMat = new THREE.MeshStandardMaterial({ color: r.wall, roughness: .95 });
+    // sàn
+    const fg = new THREE.ShapeGeometry(new THREE.Shape(r.pts.map(p => new THREE.Vector2(p.x, -p.y))));
+    fg.rotateX(-Math.PI / 2);
+    W.add(new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: makeTex(r.floor), roughness: .8, side: THREE.DoubleSide })));
+    // trần
+    const cg = new THREE.ShapeGeometry(new THREE.Shape(r.pts.map(p => new THREE.Vector2(p.x, p.y))));
+    cg.rotateX(Math.PI / 2); cg.translate(0, r.h, 0);
+    W.add(new THREE.Mesh(cg, ceilMat));
+    const c = centroid(r.pts);
+    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(.18, .18, .03, 24), new THREE.MeshBasicMaterial({ color: 0xfffbe8 }));
+    lamp.position.set(c.x, r.h - .015, c.y); W.add(lamp);
+    // tường
+    for (let i = 0; i < n; i++) {
+      const a = r.pts[i], b = r.pts[(i + 1) % n], L = dist(a, b), nrm = inwardNormal(r.pts, i);
+      if (r.rail && r.rail.includes(i)) {
+        const d = { x: (b.x - a.x) / L, y: (b.y - a.y) / L }, ry = Math.atan2(-d.y, d.x), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+        const glass = new THREE.Mesh(new THREE.PlaneGeometry(L, 1.0), new THREE.MeshStandardMaterial({ color: 0xbfe3ff, transparent: true, opacity: .28, side: THREE.DoubleSide, depthWrite: false }));
+        glass.position.set(m.x, .52, m.y); glass.rotation.y = ry; W.add(glass);
+        W.add(boxMesh(m.x, 1.05, m.y, L, .05, .07, 0x444444, ry));
+        for (let u = 0; u <= L + 1e-6; u += L / Math.ceil(L)) W.add(boxMesh(a.x + d.x * u, .52, a.y + d.y * u, .04, 1.05, .04, 0x444444, ry));
+        continue;
+      }
+      const ops = openingsOnEdge(a, b, GT_OPEN);
+      let cur = 0;
+      const solid = (u0, u1) => {
+        if (u1 - u0 < 1e-4) return;
+        W.add(wallQuad(a, b, u0, u1, 0, r.h, wallMat, left));
+        W.add(wallQuad(a, b, u0, u1, 0, .08, baseMat, left, .006, nrm));
+      };
+      for (const o of ops) {
+        solid(cur, o.u1);
+        if (o.bottom > 0) { W.add(wallQuad(a, b, o.u1, o.u2, 0, o.bottom, wallMat, left)); W.add(wallQuad(a, b, o.u1, o.u2, 0, .08, baseMat, left, .006, nrm)); }
+        const top = Math.min(o.top, r.h);
+        if (top < r.h - 1e-4) W.add(wallQuad(a, b, o.u1, o.u2, top, r.h, wallMat, left));
+        cur = o.u2;
+      }
+      solid(cur, L);
+    }
+  }
+  // khung cửa / cánh cửa / kính
+  for (const o of GT_OPEN) {
+    if (o.kind === 'missing') continue;
+    const w = dist(o.a, o.b), d = { x: (o.b.x - o.a.x) / w, y: (o.b.y - o.a.y) / w }, ry = Math.atan2(-d.y, d.x);
+    const P2 = u => ({ x: o.a.x + d.x * u, y: o.a.y + d.y * u });
+    const fc = 0xf4f1ea, h = o.top - o.bottom, mid = P2(w / 2);
+    for (const u of [0, w]) { const p = P2(u); W.add(boxMesh(p.x, o.bottom + h / 2, p.y, .06, h, .16, fc, ry)); }
+    W.add(boxMesh(mid.x, o.top, mid.y, w + .06, .06, .16, fc, ry));
+    if (o.kind === 'window') {
+      W.add(boxMesh(mid.x, o.bottom, mid.y, w + .1, .05, .2, fc, ry));
+      W.add(boxMesh(mid.x, o.bottom + h / 2, mid.y, .04, h, .06, fc, ry));
+      const glass = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ color: 0xbfe3ff, transparent: true, opacity: .25, side: THREE.DoubleSide, depthWrite: false }));
+      glass.position.set(mid.x, o.bottom + h / 2, mid.y); glass.rotation.y = ry; W.add(glass);
+    } else {
+      const leafMat = new THREE.MeshStandardMaterial({ color: o.front ? 0x5e4030 : 0xe9e2d4, roughness: .6 });
+      if (o.front) { W.add(boxMesh(mid.x, h / 2, mid.y, w - .02, h - .02, .05, 0, ry, leafMat)); continue; }
+      const nl = { x: -d.y, y: d.x }, side = Math.sign(nl.x * (o.into[0] - mid.x) + nl.y * (o.into[1] - mid.y)) || 1;
+      const nn = { x: nl.x * side, y: nl.y * side }, ang = 70 * DEG;
+      const leaves = o.double ? [[o.a, d, w / 2], [o.b, { x: -d.x, y: -d.y }, w / 2]] : [[o.a, d, w]];
+      for (const [hg, dir, lw] of leaves) {
+        const rr = { x: dir.x * Math.cos(ang) + nn.x * Math.sin(ang), y: dir.y * Math.cos(ang) + nn.y * Math.sin(ang) };
+        W.add(boxMesh(hg.x + rr.x * lw / 2, h / 2, hg.y + rr.y * lw / 2, lw - .02, h - .02, .04, 0, Math.atan2(-rr.y, rr.x), leafMat));
+      }
+    }
+  }
+  for (const [x1, y1, x2, y2, h, col, y0 = 0] of GT_FURN) W.add(boxMesh((x1 + x2) / 2, y0 + h / 2, (y1 + y2) / 2, x2 - x1, h, y2 - y1, col));
+  return W;
+}
+
+/* =====================================================================
+   ROOMBOX
+   ===================================================================== */
+const newBox = () => ({ pts: [], closed: false, axis: 0, openings: [], rulers: [] });
+const cams = [2, 0, 4, 1, 5, 3].map((gi, i) => {
+  const g = GT[gi];
+  return { id: 'c' + (i + 1), name: 'Camera ' + (i + 1), gt: g.id, pos: { x: g.cam[0], y: g.cam[1] }, h: 1.45,
+    hidden: [1, 3, 0, 2, 3, 1][i], yaw: [0.4, 2.1, 4.0, 5.2, 1.3, 3.3][i], pitch: -0.3, fov: 80, pano: null,
+    box: newBox(), hist: [], fut: [] };
+});
+
+const rbStage = $('#rbStage');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
-container.appendChild(renderer.domElement);
-
+rbStage.prepend(renderer.domElement);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x1e1f24);
+scene.background = new THREE.Color(0xbcd7ef);
+const camera = new THREE.PerspectiveCamera(80, 1, 0.02, 500);
+const magCam = new THREE.PerspectiveCamera(20, 1, 0.02, 500);
+const world = buildWorld(); scene.add(world);
+const panoMesh = new THREE.Mesh(new THREE.SphereGeometry(60, 64, 32).scale(-1, 1, 1), new THREE.MeshBasicMaterial());
+panoMesh.visible = false; scene.add(panoMesh);
 
-const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 1000);
-camera.position.set(8, 7, 10);
+// lớp phủ (overlay) khung roombox
+const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.beginPath(); g.arc(32, 32, 26, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 8; g.strokeStyle = '#111'; g.stroke(); return new THREE.CanvasTexture(c); })();
+const ovLines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ vertexColors: true, depthTest: false, transparent: true }));
+const ovDash = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: .12, gapSize: .1, depthTest: false, transparent: true, opacity: .6 }));
+const ovPts = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ size: 13, sizeAttenuation: false, vertexColors: true, map: dotTex, alphaTest: .4, depthTest: false, transparent: true }));
+for (const o of [ovLines, ovDash, ovPts]) { o.renderOrder = 10; o.frustumCulled = false; scene.add(o); }
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x444455, 0.9));
-const sun = new THREE.DirectionalLight(0xffffff, 1.2);
-sun.position.set(6, 12, 8);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20 });
-scene.add(sun);
+const COL = { floor: [.15, .85, 1], top: [.25, .9, .45], door: [1, .58, .1], window: [.3, .65, 1], missing: [1, .3, .9], sel: [1, 1, 1], ruler: [1, .85, .1], preview: [1, 1, 1], ok: [1, 1, 1], warn: [1, .78, .1], bad: [1, .22, .22], free: [.35, .55, 1] };
 
-const grid = new THREE.GridHelper(40, 40, 0x5a5f70, 0x34373f);
-scene.add(grid);
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(40, 40),
-  new THREE.ShadowMaterial({ opacity: 0.25 })
-);
-ground.rotation.x = -Math.PI / 2;
-ground.receiveShadow = true;
-scene.add(ground);
-
-// Nhóm chứa mọi thứ người dùng tạo ra
-const drawing = new THREE.Group();
-scene.add(drawing);
-
-// ---------- Controls ----------
-const orbit = new OrbitControls(camera, renderer.domElement);
-orbit.enableDamping = true;
-orbit.target.set(0, 1, 0);
-
-const transform = new TransformControls(camera, renderer.domElement);
-transform.addEventListener('dragging-changed', e => {
-  orbit.enabled = !e.value;
-  if (e.value) pushUndo({ type: 'transform', obj: transform.object, matrix: transform.object.matrix.clone() });
-});
-scene.add(transform);
-
-// ---------- State ----------
-let tool = 'select';
-let selected = null;
-const undoStack = [];
-const colorInput = document.getElementById('color');
-const widthInput = document.getElementById('width');
-const statusEl = document.getElementById('status');
-const toolNames = { select: 'Chọn', pen: 'Bút', box: 'Hộp', sphere: 'Cầu', cylinder: 'Trụ', cone: 'Nón', torus: 'Xuyến' };
-
-function setTool(t) {
-  tool = t;
-  document.querySelectorAll('button[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
-  // Ở chế độ vẽ/đặt hình: chuột trái dành cho vẽ, xoay camera bằng chuột phải
-  orbit.mouseButtons = t === 'select'
-    ? { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }
-    : { LEFT: null, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE };
-  if (t !== 'select') select(null);
-  statusEl.textContent = 'Công cụ: ' + toolNames[t];
-}
-document.querySelectorAll('button[data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
-setTool('select');
-
-function select(obj) {
-  selected = obj;
-  if (obj) transform.attach(obj); else transform.detach();
-}
-
-function pushUndo(action) { undoStack.push(action); if (undoStack.length > 100) undoStack.shift(); }
-
-function undo() {
-  const a = undoStack.pop();
-  if (!a) return;
-  if (a.type === 'add') { if (selected === a.obj) select(null); drawing.remove(a.obj); }
-  else if (a.type === 'remove') { a.objs.forEach(o => drawing.add(o)); }
-  else if (a.type === 'transform') { a.obj.matrix.copy(a.matrix); a.obj.matrix.decompose(a.obj.position, a.obj.quaternion, a.obj.scale); }
-}
-
-// ---------- Raycasting ----------
+const rb = { cam: cams[0], mouse: { x: 0, y: 0, in: false }, keys: new Set(), mod: { alt: false, shift: false, ctrl: false },
+  drag: null, mode: null, pending: null, rulerA: null, sel: -1, magOn: true, hover: {}, dragGuides: [], ray: null, showList: true };
+const box = () => rb.cam.box;
 const raycaster = new THREE.Raycaster();
-const pointer = new THREE.Vector2();
-function setPointer(e) {
-  const r = renderer.domElement.getBoundingClientRect();
-  pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
-  pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
-  raycaster.setFromCamera(pointer, camera);
+
+function rbSize() { return { W: rbStage.clientWidth, H: rbStage.clientHeight }; }
+new ResizeObserver(() => { const { W, H } = rbSize(); renderer.setSize(W, H, false); renderer.domElement.style.width = W + 'px'; renderer.domElement.style.height = H + 'px'; }).observe(rbStage);
+
+function project(x, y, z, cam = camera) {
+  const v = new THREE.Vector3(x, y, z);
+  if (v.clone().applyMatrix4(cam.matrixWorldInverse).z > -0.05) return null;
+  v.project(cam);
+  const { W, H } = rbSize();
+  return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H };
 }
-// Điểm chạm: ưu tiên bề mặt vật thể, sau đó là mặt đất
-function hitPoint(excludeStroke = true) {
-  const targets = drawing.children.filter(o => !(excludeStroke && o.userData.kind === 'stroke'));
-  const hits = raycaster.intersectObjects([...targets, ground], false);
-  if (!hits.length) return null;
-  const h = hits[0];
-  const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : new THREE.Vector3(0, 1, 0);
-  return { point: h.point.clone(), normal: n, object: h.object };
+function floorHit(ray) {
+  if (ray.direction.y > -1e-4) return null;
+  const t = -ray.origin.y / ray.direction.y;
+  return { x: ray.origin.x + ray.direction.x * t, y: ray.origin.z + ray.direction.z * t, t };
+}
+function wallsOf(b) { const n = b.pts.length; const out = []; for (let i = 0; i < (b.closed ? n : n - 1); i++) out.push(i); return out; }
+function hAt(b, wi, u) { const a = b.pts[wi], c = b.pts[(wi + 1) % b.pts.length], L = dist(a, c) || 1; return a.h + (c.h - a.h) * clamp(u / L, 0, 1); }
+function wallPlaneHit(ray, b, wi, bounded) {
+  const a = b.pts[wi], c = b.pts[(wi + 1) % b.pts.length], L = dist(a, c);
+  if (L < 1e-6) return null;
+  const d = { x: (c.x - a.x) / L, y: (c.y - a.y) / L }, nx = -d.y, nz = d.x;
+  const den = ray.direction.x * nx + ray.direction.z * nz;
+  if (Math.abs(den) < 1e-6) return null;
+  const t = ((a.x - ray.origin.x) * nx + (a.y - ray.origin.z) * nz) / den;
+  if (t <= 0) return null;
+  const P = { x: ray.origin.x + ray.direction.x * t, y: ray.origin.y + ray.direction.y * t, z: ray.origin.z + ray.direction.z * t };
+  let u = (P.x - a.x) * d.x + (P.z - a.y) * d.y, v = P.y;
+  if (bounded) { if (u < 0 || u > L || v < 0 || v > hAt(b, wi, u)) return null; }
+  else { u = clamp(u, 0, L); v = clamp(v, 0, hAt(b, wi, u)); }
+  return { wall: wi, u, v, t, P };
+}
+function rayWalls(ray, b) {
+  if (!b.closed) return null;
+  let best = null;
+  for (const i of wallsOf(b)) { const h = wallPlaneHit(ray, b, i, true); if (h && (!best || h.t < best.t)) best = h; }
+  return best;
+}
+function snapFloor(p, refs, b) {
+  const tol = Math.tan(2.5 * DEG), ang = b.axis || 0, guides = [];
+  let q = rot2(p, -ang);
+  for (const r0 of refs) {
+    if (!r0) continue;
+    const r = rot2(r0, -ang), dx = q.x - r.x, dy = q.y - r.y;
+    if (Math.abs(dy) < tol * Math.abs(dx)) { q.y = r.y; guides.push({ r: r0, axis: 'x' }); }
+    else if (Math.abs(dx) < tol * Math.abs(dy)) { q.x = r.x; guides.push({ r: r0, axis: 'y' }); }
+  }
+  return { p: rot2(q, ang), guides };
+}
+function cornerColor(b, i) {
+  if (!b.closed) return COL.ok;
+  if (!b.pts[i].lock) return COL.free;
+  const dev = Math.abs(cornerAngle(b.pts, i) - 90);
+  return dev <= 3 ? COL.ok : dev <= 10 ? COL.warn : COL.bad;
+}
+function camOk(c) { const b = c.box; return b.closed && b.pts.length >= 3 && b.pts.every((p, i) => !p.lock || Math.abs(cornerAngle(b.pts, i) - 90) <= 3); }
+function openingRect(b, o) {
+  const n = b.pts.length, a = b.pts[o.wall], c = b.pts[(o.wall + 1) % n], L = dist(a, c);
+  const d = { x: (c.x - a.x) / L, y: (c.y - a.y) / L }, nr = inwardNormal(b.pts, o.wall);
+  const u1 = clamp(o.u1, 0, L), u2 = clamp(o.u2, 0, L);
+  const P = u => ({ x: a.x + d.x * u + nr.x * .01, z: a.y + d.y * u + nr.y * .01 });
+  const p1 = P(u1), p2 = P(u2);
+  const t1 = o.top == null ? hAt(b, o.wall, u1) : o.top, t2 = o.top == null ? hAt(b, o.wall, u2) : o.top;
+  return [{ x: p1.x, y: o.bottom, z: p1.z }, { x: p2.x, y: o.bottom, z: p2.z }, { x: p2.x, y: t2, z: p2.z }, { x: p1.x, y: t1, z: p1.z }];
+}
+function openingAt(ray, b) {
+  const h = rayWalls(ray, b); if (!h) return -1;
+  return b.openings.findIndex(o => o.wall === h.wall && h.u >= o.u1 && h.u <= o.u2 && h.v >= o.bottom && h.v <= (o.top == null ? 99 : o.top));
 }
 
-// ---------- Shapes ----------
-function makeShape(kind, color) {
-  const geos = {
-    box: () => new THREE.BoxGeometry(1, 1, 1),
-    sphere: () => new THREE.SphereGeometry(0.6, 32, 20),
-    cylinder: () => new THREE.CylinderGeometry(0.5, 0.5, 1.2, 32),
-    cone: () => new THREE.ConeGeometry(0.6, 1.2, 32),
-    torus: () => new THREE.TorusGeometry(0.5, 0.18, 16, 48),
-  };
-  const geo = geos[kind]();
-  geo.computeBoundingBox();
-  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.1 }));
-  mesh.castShadow = mesh.receiveShadow = true;
-  mesh.userData.kind = 'shape';
-  mesh.name = kind;
-  return mesh;
+// ---- lịch sử ----
+function commit() { const c = rb.cam; c.hist.push(JSON.stringify(c.box)); if (c.hist.length > 200) c.hist.shift(); c.fut = []; }
+function rbUndo() { const c = rb.cam; if (!c.hist.length) return toast('Không còn gì để hoàn tác'); c.fut.push(JSON.stringify(c.box)); c.box = JSON.parse(c.hist.pop()); rb.sel = -1; changed(); }
+function rbRedo() { const c = rb.cam; if (!c.fut.length) return; c.hist.push(JSON.stringify(c.box)); c.box = JSON.parse(c.fut.pop()); rb.sel = -1; changed(); }
+
+// ---- thao tác khung ----
+function addCorner(p) {
+  const b = box();
+  b.pts.push({ x: p.x, y: p.y, lock: true, h: 2.6 });
+  if (b.pts.length === 2) b.axis = Math.atan2(b.pts[1].y - b.pts[0].y, b.pts[1].x - b.pts[0].x);
+}
+function closeRoom() {
+  const b = box();
+  if (b.closed) return;
+  if (b.pts.length < 3) return toast('Cần ít nhất 3 góc để khép phòng');
+  commit(); b.closed = true; toast('Đã khép kín khung sàn – kiểm tra màu các góc'); changed();
+}
+function deleteCorner(i) {
+  const b = box(), n = b.pts.length, prev = (i - 1 + n) % n;
+  b.openings = b.openings.filter(o => o.wall !== prev && o.wall !== i).map(o => (o.wall > i ? { ...o, wall: o.wall - 1 } : o));
+  b.pts.splice(i, 1);
+  if (b.pts.length < 3) b.closed = false;
+  rb.sel = -1;
+}
+function insertCorner(wi, p) {
+  const b = box(), a = b.pts[wi], c = b.pts[(wi + 1) % b.pts.length], L1 = dist(a, p), L = dist(a, c);
+  const h = a.h + (c.h - a.h) * L1 / L;
+  b.openings = b.openings.flatMap(o => {
+    if (o.wall < wi) return [o];
+    if (o.wall > wi) return [{ ...o, wall: o.wall + 1 }];
+    if (o.u2 <= L1) return [o];
+    if (o.u1 >= L1) return [{ ...o, wall: wi + 1, u1: o.u1 - L1, u2: o.u2 - L1 }];
+    return [];
+  });
+  b.pts.splice(wi + 1, 0, { x: p.x, y: p.y, lock: true, h });
+}
+function aiSuggest() {
+  const c = rb.cam;
+  if (!c.gt) return toast('AI Suggest chỉ hỗ trợ camera mẫu');
+  const g = gtById(c.gt);
+  commit();
+  c.box.pts = g.pts.map(p => ({ x: p.x, y: p.y, lock: true, h: g.h }));
+  c.box.closed = true; c.box.axis = 0; c.box.openings = [];
+  rb.sel = -1; toast('AI đã đề xuất khung phòng (bạn vẫn cần đánh dấu cửa/cửa sổ)'); changed();
+}
+function createOpening(type, h1, h2) {
+  const b = box(), u1 = Math.min(h1.u, h2.u), u2 = Math.max(h1.u, h2.u);
+  if (u2 - u1 < 0.1) return toast('Ô mở quá hẹp, thử lại');
+  const o = { wall: h1.wall, u1, u2, type, bottom: 0, top: null, double: false, kind: 'swing', swing: 'in', hinge: 'left', front: false };
+  if (type === 'door') { o.top = (h1.v + h2.v) / 2; o.double = (u2 - u1) >= 1.2 && (u2 - u1) <= 2.1; }
+  if (type === 'window') { o.bottom = Math.min(h1.v, h2.v); o.top = Math.max(h1.v, h2.v); }
+  commit(); b.openings.push(o); rb.sel = b.openings.length - 1;
+  toast(`Đã thêm ${OPEN_NAME[type]}${o.double ? ' (tự bật cửa đôi)' : ''}`);
+}
+function setOpeningType(o, t) {
+  o.type = t;
+  if (t === 'door') { o.bottom = 0; if (o.top == null) o.top = 2.1; o.double = (o.u2 - o.u1) >= 1.2 && (o.u2 - o.u1) <= 2.1; }
+  if (t === 'window') { if (o.bottom < 0.3) o.bottom = 0.9; if (o.top == null || o.top <= o.bottom) o.top = o.bottom + 1.2; }
+  if (t === 'missing') { o.bottom = 0; o.top = null; }
+}
+function rayPick3D(ray) {
+  const b = box(), f = floorHit(ray), w = b.closed ? rayWalls(ray, b) : null;
+  let best = null;
+  if (f) best = { x: f.x, y: 0, z: f.y, t: f.t };
+  if (w && (!best || w.t < best.t)) best = { x: w.P.x, y: w.P.y, z: w.P.z, t: w.t };
+  return best;
+}
+function nearCorner(top = false) {
+  const b = box(); let best = -1, bd = 12;
+  b.pts.forEach((p, i) => { const s = project(p.x, top ? p.h : 0, p.y); if (s) { const d = Math.hypot(s.x - rb.mouse.x, s.y - rb.mouse.y); if (d < bd) { bd = d; best = i; } } });
+  return best;
+}
+function nearEdge(top = false) {
+  const b = box(), n = b.pts.length; let best = -1, bd = 8;
+  for (const i of wallsOf(b)) {
+    const p = b.pts[i], q = b.pts[(i + 1) % n];
+    const s1 = project(p.x, top ? p.h : 0, p.y), s2 = project(q.x, top ? q.h : 0, q.y);
+    if (!s1 || !s2) continue;
+    const d = distSeg(rb.mouse, s1, s2); if (d < bd) { bd = d; best = i; }
+  }
+  return best;
+}
+function startCeilingDrag(idxs, anchor, normal) {
+  commit();
+  const y0 = planeY(rb.ray, anchor, normal);
+  rb.drag = { type: 'ceil', idxs, anchor, normal, y0: y0 ?? 2.6, start: idxs.map(i => box().pts[i].h) };
+}
+function planeY(ray, anchor, n) {
+  const den = ray.direction.x * n.x + ray.direction.z * n.y;
+  if (Math.abs(den) < 1e-4) return null;
+  const t = ((anchor.x - ray.origin.x) * n.x + (anchor.y - ray.origin.z) * n.y) / den;
+  if (t <= 0) return null;
+  return ray.origin.y + ray.direction.y * t;
 }
 
-// ---------- Pen strokes ----------
-let stroke = null; // { points, line }
-function startStroke(p) {
-  const geo = new THREE.BufferGeometry();
-  const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: colorInput.value }));
-  scene.add(line);
-  stroke = { points: [p], line };
+// ---- input chuột Roombox ----
+const rbEl = renderer.domElement;
+rbEl.addEventListener('contextmenu', e => e.preventDefault());
+function updMouse(e) {
+  const r = rbEl.getBoundingClientRect();
+  rb.mouse.x = e.clientX - r.left; rb.mouse.y = e.clientY - r.top; rb.mouse.in = true;
+  rb.mod = { alt: e.altKey, shift: e.shiftKey, ctrl: e.ctrlKey };
+  computeHover();
 }
-function extendStroke(p) {
-  const last = stroke.points[stroke.points.length - 1];
-  if (last.distanceTo(p) < 0.03) return;
-  stroke.points.push(p);
-  stroke.line.geometry.setFromPoints(stroke.points);
-}
-function endStroke() {
-  if (!stroke) return;
-  scene.remove(stroke.line);
-  stroke.line.geometry.dispose();
-  const pts = stroke.points;
-  stroke = null;
-  if (pts.length < 2) return;
-  // Chuyển nét thành ống 3D có độ dày
-  const curve = new THREE.CatmullRomCurve3(pts);
-  const radius = parseFloat(widthInput.value);
-  const geo = new THREE.TubeGeometry(curve, Math.max(8, pts.length * 3), radius, 8, false);
-  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: colorInput.value, roughness: 0.4 }));
-  mesh.castShadow = true;
-  mesh.userData.kind = 'stroke';
-  mesh.name = 'stroke';
-  // Đưa tâm về giữa để xoay/co giãn hợp lý
-  geo.computeBoundingBox();
-  const c = geo.boundingBox.getCenter(new THREE.Vector3());
-  geo.translate(-c.x, -c.y, -c.z);
-  mesh.position.copy(c);
-  drawing.add(mesh);
-  pushUndo({ type: 'add', obj: mesh });
-}
-
-// ---------- Mouse ----------
-const el = renderer.domElement;
-let downPos = null;
-el.addEventListener('contextmenu', e => e.preventDefault());
-
-el.addEventListener('pointerdown', e => {
-  if (e.button !== 0) return;
-  setPointer(e);
-  downPos = { x: e.clientX, y: e.clientY };
-  if (tool === 'pen') {
-    const h = hitPoint();
-    if (h) { startStroke(h.point.add(h.normal.multiplyScalar(0.02))); el.setPointerCapture(e.pointerId); }
+rbEl.addEventListener('pointerleave', () => { rb.mouse.in = false; });
+rbEl.addEventListener('pointerdown', e => {
+  e.preventDefault(); rbEl.setPointerCapture(e.pointerId); updMouse(e);
+  const b = box(), k = rb.keys;
+  rb.down = { x: e.clientX, y: e.clientY, moved: false };
+  if (e.button !== 0) { rb.drag = { type: 'look' }; return; }
+  if (rb.mode) { rb.drag = { type: 'click', act: 'opening' }; return; }
+  if (k.has('r')) { rb.drag = { type: 'click', act: e.shiftKey ? 'clearRulers' : 'ruler' }; return; }
+  if (k.has('e')) { rb.drag = { type: 'click', act: 'erase' }; return; }
+  if (k.has('x') && b.closed) {
+    let ci = nearCorner(true); if (ci < 0) ci = nearCorner(false); if (ci < 0) ci = 0;
+    const p = b.pts[ci], dx = p.x - camera.position.x, dz = p.y - camera.position.z, L = Math.hypot(dx, dz) || 1;
+    startCeilingDrag(b.pts.map((_, i) => i), { x: p.x, y: p.y }, { x: dx / L, y: dz / L }); return;
+  }
+  if (e.altKey) {
+    const ci = nearCorner();
+    if (ci >= 0) { commit(); rb.drag = { type: 'corner', i: ci, moved: false }; return; }
+    rb.drag = { type: 'click', act: 'altAdd' }; return;
+  }
+  if (e.shiftKey && !b.closed && b.pts.length) { rb.drag = { type: 'click', act: 'add' }; return; }
+  if (b.closed) {
+    const tc = nearCorner(true);
+    if (tc >= 0) { const p = b.pts[tc], dx = p.x - camera.position.x, dz = p.y - camera.position.z, L = Math.hypot(dx, dz) || 1; startCeilingDrag([tc], { x: p.x, y: p.y }, { x: dx / L, y: dz / L }); return; }
+    const te = nearEdge(true);
+    if (te >= 0) { const p = b.pts[te], q = b.pts[(te + 1) % b.pts.length]; startCeilingDrag([te, (te + 1) % b.pts.length], { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }, inwardNormal(b.pts, te)); return; }
+  }
+  rb.drag = { type: 'look', click: true };
+});
+rbEl.addEventListener('pointermove', e => {
+  const px = rb.mouse.x, py = rb.mouse.y;
+  updMouse(e);
+  const d = rb.drag; if (!d) return;
+  if (rb.down && Math.hypot(e.clientX - rb.down.x, e.clientY - rb.down.y) > 4) rb.down.moved = true;
+  const c = rb.cam, b = box();
+  if (d.type === 'click' && rb.down.moved) { rb.drag = { type: 'look' }; }
+  if (rb.drag.type === 'look' && rb.down.moved) {
+    const k = c.fov * DEG / rbSize().H;
+    c.yaw += (rb.mouse.x - px) * k; c.pitch = clamp(c.pitch + (rb.mouse.y - py) * k, -1.5, 1.5);
+  } else if (d.type === 'corner') {
+    const f = floorHit(rb.ray); if (!f) return;
+    d.moved = rb.down.moved || d.moved;
+    if (!rb.down.moved) return;
+    const n = b.pts.length, i = d.i, p = b.pts[i];
+    let q = { x: f.x, y: f.y }; rb.dragGuides = [];
+    if (p.lock && !e.ctrlKey) {
+      const refs = [];
+      if (b.closed || i > 0) refs.push(b.pts[(i - 1 + n) % n]);
+      if (b.closed || i < n - 1) refs.push(b.pts[(i + 1) % n]);
+      const s = snapFloor(q, refs, b); q = s.p; rb.dragGuides = s.guides;
+    }
+    p.x = q.x; p.y = q.y;
+  } else if (d.type === 'ceil') {
+    const y = planeY(rb.ray, d.anchor, d.normal); if (y == null) return;
+    d.idxs.forEach((i, k) => b.pts[i].h = clamp(d.start[k] + (y - d.y0), 1.5, 8));
   }
 });
-
-el.addEventListener('pointermove', e => {
-  if (tool === 'pen' && stroke) {
-    setPointer(e);
-    const h = hitPoint();
-    if (h) extendStroke(h.point.add(h.normal.multiplyScalar(0.02)));
+rbEl.addEventListener('pointerup', e => {
+  updMouse(e);
+  const d = rb.drag; rb.drag = null; rb.dragGuides = [];
+  if (!d) return;
+  const b = box(), moved = rb.down && rb.down.moved;
+  if (d.type === 'corner') {
+    if (!moved) {
+      if (!b.closed && d.i === 0 && b.pts.length >= 3) { rb.cam.hist.pop(); closeRoom(); return; }
+      b.pts[d.i].lock = !b.pts[d.i].lock;
+      toast(b.pts[d.i].lock ? 'Bật khoá chuẩn 90° cho góc này' : 'Tắt khoá 90° (góc vát)');
+    }
+    changed(); return;
   }
-});
-
-el.addEventListener('pointerup', e => {
-  if (e.button !== 0) return;
-  if (tool === 'pen') { endStroke(); return; }
-  if (!downPos) return;
-  const moved = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 4;
-  downPos = null;
-  if (moved || transform.dragging) return;
-  setPointer(e);
-
-  if (tool === 'select') {
-    const hits = raycaster.intersectObjects(drawing.children, false);
-    select(hits.length ? hits[0].object : null);
+  if (d.type === 'ceil') { changed(); return; }
+  if (d.type === 'look') {
+    if (d.click && !moved) { rb.sel = openingAt(rb.ray, b); changed(); }
     return;
   }
-  // Đặt hình lên bề mặt được click
-  const h = hitPoint(false);
-  if (!h) return;
-  const mesh = makeShape(tool, colorInput.value);
-  const bb = mesh.geometry.boundingBox;
-  const lift = tool === 'torus' ? bb.max.y : -bb.min.y;
-  mesh.position.copy(h.point).add(h.normal.clone().multiplyScalar(lift));
-  drawing.add(mesh);
-  pushUndo({ type: 'add', obj: mesh });
-  setTool('select');
-  select(mesh);
+  if (d.type !== 'click' || moved) return;
+  const h = rb.hover;
+  switch (d.act) {
+    case 'altAdd': case 'add': {
+      if (!b.closed) {
+        if (!h.floor) return;
+        commit(); addCorner(h.floor);
+      } else if (d.act === 'altAdd') {
+        const ei = nearEdge(false);
+        if (ei < 0 || !h.rawFloor) return;
+        const a = b.pts[ei], c = b.pts[(ei + 1) % b.pts.length], L = dist(a, c);
+        const t = clamp(((h.rawFloor.x - a.x) * (c.x - a.x) + (h.rawFloor.y - a.y) * (c.y - a.y)) / (L * L), .02, .98);
+        commit(); insertCorner(ei, { x: a.x + (c.x - a.x) * t, y: a.y + (c.y - a.y) * t });
+        toast('Đã chèn góc mới – Alt + kéo để chỉnh');
+      }
+      break;
+    }
+    case 'erase': {
+      const ci = nearCorner();
+      if (ci >= 0) { commit(); deleteCorner(ci); break; }
+      const oi = openingAt(rb.ray, b);
+      if (oi >= 0) { commit(); b.openings.splice(oi, 1); rb.sel = -1; }
+      break;
+    }
+    case 'ruler': {
+      const p = rayPick3D(rb.ray); if (!p) return;
+      if (!rb.rulerA) { rb.rulerA = p; toast('Click điểm thứ 2 (vẫn giữ R)'); }
+      else { commit(); b.rulers.push({ a: rb.rulerA, b: p }); rb.rulerA = null; }
+      break;
+    }
+    case 'clearRulers': commit(); b.rulers = []; rb.rulerA = null; toast('Đã xoá toàn bộ thước đo'); break;
+    case 'opening': {
+      if (!b.closed) { rb.mode = null; return toast('Cần khép kín khung sàn trước'); }
+      if (!rb.pending) {
+        const w = rayWalls(rb.ray, b); if (!w) return;
+        rb.pending = w;
+      } else {
+        const w2 = wallPlaneHit(rb.ray, b, rb.pending.wall, false); if (!w2) return;
+        createOpening(rb.mode, rb.pending, w2);
+        rb.mode = null; rb.pending = null;
+      }
+      break;
+    }
+  }
+  changed();
 });
+rbEl.addEventListener('wheel', e => { e.preventDefault(); const c = rb.cam; c.fov = clamp(c.fov * (1 + e.deltaY * 0.001), 20, 105); }, { passive: false });
+rbEl.addEventListener('dblclick', e => e.preventDefault());
 
-// Đổi màu đối tượng đang chọn
-colorInput.addEventListener('input', () => {
-  if (selected) selected.material.color.set(colorInput.value);
-});
+function computeHover() {
+  const h = rb.hover = { guides: [] };
+  const { W, H } = rbSize();
+  raycaster.setFromCamera(new THREE.Vector2(rb.mouse.x / W * 2 - 1, -(rb.mouse.y / H) * 2 + 1), camera);
+  rb.ray = raycaster.ray.clone();
+  const b = box(), f = floorHit(rb.ray);
+  h.rawFloor = f;
+  if (f) {
+    let p = { x: f.x, y: f.y };
+    if (!b.closed && b.pts.length && !rb.mod.ctrl) {
+      const refs = [b.pts[b.pts.length - 1]]; if (b.pts.length >= 2) refs.push(b.pts[0]);
+      const s = snapFloor(p, refs, b); p = s.p; h.guides = s.guides;
+    }
+    h.floor = p;
+  }
+}
 
-// ---------- Buttons ----------
-function deleteSelected() {
-  if (!selected) return;
-  const o = selected;
-  select(null);
-  drawing.remove(o);
-  pushUndo({ type: 'remove', objs: [o] });
+// ---- vẽ overlay ----
+const lblHost = $('#rbLabels'), lblPool = []; let lblI = 0;
+function lbl(text, x, y, z, cls = '') {
+  const s = project(x, y, z); if (!s) return;
+  let el = lblPool[lblI]; if (!el) { el = document.createElement('div'); lblHost.appendChild(el); lblPool.push(el); }
+  lblI++; el.className = 'lbl ' + cls; el.textContent = text; el.style.display = 'block';
+  el.style.left = s.x + 'px'; el.style.top = s.y + 'px';
 }
-function clearAll() {
-  if (!drawing.children.length || !confirm('Xoá toàn bộ bản vẽ?')) return;
-  select(null);
-  const objs = [...drawing.children];
-  objs.forEach(o => drawing.remove(o));
-  pushUndo({ type: 'remove', objs });
+function buildOverlay() {
+  const L = [], LC = [], D = [], PP = [], PC = [];
+  const b = box(), n = b.pts.length, h = rb.hover;
+  const seg = (p, q, c) => { L.push(p.x, p.y, p.z, q.x, q.y, q.z); LC.push(...c, ...c); };
+  const dash = (p, q) => D.push(p.x, p.y, p.z, q.x, q.y, q.z);
+  const pt = (p, c) => { PP.push(p.x, p.y, p.z); PC.push(...c); };
+  const F = p => ({ x: p.x, y: .003, z: p.y }), T = p => ({ x: p.x, y: p.h, z: p.y });
+  const axisDir = ax => { const a = b.axis || 0; return ax === 'x' ? { x: Math.cos(a), y: Math.sin(a) } : { x: -Math.sin(a), y: Math.cos(a) }; };
+  const guideLine = (r, ax) => { const d = axisDir(ax); dash({ x: r.x - d.x * 25, y: .004, z: r.y - d.y * 25 }, { x: r.x + d.x * 25, y: .004, z: r.y + d.y * 25 }); };
+
+  for (const i of wallsOf(b)) {
+    const p = b.pts[i], q = b.pts[(i + 1) % n];
+    seg(F(p), F(q), COL.floor);
+    if (b.closed) seg(T(p), T(q), COL.top);
+    lbl(dist(p, q).toFixed(2) + ' m', (p.x + q.x) / 2, 0, (p.y + q.y) / 2);
+  }
+  if (b.closed) b.pts.forEach(p => { seg(F(p), T(p), COL.floor); pt(T(p), COL.top); });
+  b.pts.forEach((p, i) => {
+    const c = cornerColor(b, i); pt(F(p), c);
+    if (b.closed && p.lock && c !== COL.ok) lbl(cornerAngle(b.pts, i).toFixed(1) + '°', p.x, .25, p.y, c === COL.bad ? 'bad' : 'warn');
+  });
+  b.openings.forEach((o, k) => {
+    const r = openingRect(b, o), c = k === rb.sel ? COL.sel : COL[o.type];
+    for (let j = 0; j < 4; j++) seg(r[j], r[(j + 1) % 4], c);
+    if (o.type === 'missing') { seg(r[0], r[2], c); seg(r[1], r[3], c); }
+    if (o.type === 'door' && o.double) { const m0 = { x: (r[0].x + r[1].x) / 2, y: 0, z: (r[0].z + r[1].z) / 2 }; seg(m0, { ...m0, y: o.top }, c); }
+    if (k === rb.sel) lbl(`${OPEN_NAME[o.type]} ${(o.u2 - o.u1).toFixed(2)} m`, (r[2].x + r[3].x) / 2, r[2].y + .12, (r[2].z + r[3].z) / 2, 'op');
+  });
+  // preview điểm mới / extrusion
+  if (!b.closed && n && h.floor && (rb.mod.alt || rb.mod.shift) && !rb.keys.has('r') && !rb.keys.has('e')) {
+    const last = b.pts[n - 1]; seg(F(last), F(h.floor), COL.preview); pt(F(h.floor), COL.preview);
+    h.guides.forEach(g => guideLine(g.r, g.axis));
+  }
+  if (rb.mod.alt && h.floor && !rb.drag) { guideLine(h.floor, 'x'); guideLine(h.floor, 'y'); }
+  rb.dragGuides.forEach(g => guideLine(g.r, g.axis));
+  // preview cửa
+  if (rb.mode && rb.pending && rb.ray) {
+    const w2 = wallPlaneHit(rb.ray, b, rb.pending.wall, false);
+    if (w2) {
+      const tmp = { wall: rb.pending.wall, u1: Math.min(rb.pending.u, w2.u), u2: Math.max(rb.pending.u, w2.u), bottom: 0, top: null };
+      if (rb.mode === 'door') tmp.top = (rb.pending.v + w2.v) / 2;
+      if (rb.mode === 'window') { tmp.bottom = Math.min(rb.pending.v, w2.v); tmp.top = Math.max(rb.pending.v, w2.v); }
+      const r = openingRect(b, tmp); for (let j = 0; j < 4; j++) seg(r[j], r[(j + 1) % 4], COL[rb.mode]);
+    }
+  }
+  // thước đo
+  b.rulers.forEach(r => { seg(r.a, r.b, COL.ruler); pt(r.a, COL.ruler); pt(r.b, COL.ruler); lbl(Math.hypot(r.a.x - r.b.x, r.a.y - r.b.y, r.a.z - r.b.z).toFixed(2) + ' m', (r.a.x + r.b.x) / 2, (r.a.y + r.b.y) / 2, (r.a.z + r.b.z) / 2, 'ruler'); });
+  if (rb.rulerA) { pt(rb.rulerA, COL.ruler); const p = rb.ray && rayPick3D(rb.ray); if (p) { seg(rb.rulerA, p, COL.ruler); lbl(Math.hypot(rb.rulerA.x - p.x, rb.rulerA.y - p.y, rb.rulerA.z - p.z).toFixed(2) + ' m', (rb.rulerA.x + p.x) / 2, (rb.rulerA.y + p.y) / 2, (rb.rulerA.z + p.z) / 2, 'ruler'); } }
+
+  ovLines.geometry.setAttribute('position', new THREE.Float32BufferAttribute(L, 3));
+  ovLines.geometry.setAttribute('color', new THREE.Float32BufferAttribute(LC, 3));
+  ovDash.geometry.setAttribute('position', new THREE.Float32BufferAttribute(D, 3)); ovDash.computeLineDistances();
+  ovPts.geometry.setAttribute('position', new THREE.Float32BufferAttribute(PP, 3));
+  ovPts.geometry.setAttribute('color', new THREE.Float32BufferAttribute(PC, 3));
 }
-function download(blob, name) {
+function rbFrame() {
+  const c = rb.cam, { W, H } = rbSize();
+  if (!W || !H) return;
+  camera.aspect = W / H; camera.fov = c.fov;
+  camera.position.set(c.pos.x, c.h, c.pos.y);
+  camera.rotation.set(c.pitch, c.yaw, 0, 'YXZ');
+  camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  world.visible = !c.isPano; panoMesh.visible = !!c.pano;
+  if (c.pano) { panoMesh.material.map = c.pano; panoMesh.material.needsUpdate = true; panoMesh.position.copy(camera.position); }
+  if (rb.mouse.in && !rb.drag) computeHover();
+  else if (rb.mouse.in) { const { W: w, H: hh } = rbSize(); raycaster.setFromCamera(new THREE.Vector2(rb.mouse.x / w * 2 - 1, -(rb.mouse.y / hh) * 2 + 1), camera); rb.ray = raycaster.ray.clone(); }
+  lblI = 0; buildOverlay(); for (let i = lblI; i < lblPool.length; i++) lblPool[i].style.display = 'none';
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); renderer.render(scene, camera);
+  const showMag = rb.magOn && rb.mouse.in && rb.ray;
+  $('#magBox').style.display = showMag ? 'block' : 'none';
+  if (showMag) {
+    const S = 180;
+    magCam.position.copy(camera.position); magCam.fov = c.fov / 5; magCam.aspect = 1; magCam.updateProjectionMatrix();
+    magCam.lookAt(camera.position.clone().add(rb.ray.direction));
+    renderer.setScissorTest(true); renderer.setScissor(W - 16 - S, 16, S, S); renderer.setViewport(W - 16 - S, 16, S, S);
+    renderer.render(scene, magCam); renderer.setScissorTest(false);
+  }
+  // banner
+  const bn = $('#banner'); let txt = '';
+  if (rb.mode) txt = { door: 'Cửa đi: click 2 góc TRÊN của khung cửa', window: 'Cửa sổ: click 2 góc đối diện (đường chéo)', missing: 'Tường khuyết: click 2 điểm 2 bên lối thông' }[rb.mode] + (rb.pending ? ' (2/2)' : ' (1/2)') + ' · Esc huỷ';
+  else if (rb.keys.has('r')) txt = rb.mod.shift ? 'Shift+R+click: xoá toàn bộ thước' : 'Thước đo: click 2 điểm';
+  else if (rb.keys.has('e')) txt = 'Xoá: click vào góc / cửa / cửa sổ / tường khuyết';
+  else if (rb.keys.has('x')) txt = 'Kéo để chỉnh độ cao trần (song song)';
+  else if (!box().closed && box().pts.length) txt = 'Đang chấm góc sàn: Alt+click góc tiếp theo · click góc đầu hoặc Enter để khép phòng';
+  else if (c.isPano && !c.pano) txt = 'Camera này chưa có ảnh 360° – bấm “Gán ảnh” ở panel phải';
+  else if (!box().pts.length) txt ='Giữ Alt + click vào chân tường để chấm góc đầu tiên (hoặc S: AI Suggest)';
+  bn.style.display = txt ? 'block' : 'none'; bn.textContent = txt;
+}
+
+// ---- UI Roombox ----
+function renderCamList() {
+  const el = $('#camList');
+  el.innerHTML = '<h3>Camera</h3>' + cams.map(c => {
+    const st = c.box.pts.length ? (camOk(c) ? 'ok' : 'bad') : '';
+    const exp = plan.rooms.some(r => r.camId === c.id);
+    return `<div class="camItem ${c === rb.cam ? 'on' : ''}" data-cam="${c.id}"><span class="camTag ${st}">${c.id.toUpperCase()}</span>${c.name}<small>${exp ? '2D ✓' : ''}</small></div>`;
+  }).join('') + '<hr style="border:0;border-top:1px solid var(--line);margin:10px 0"><button class="btn small" id="addPano">＋ Thêm ảnh 360° của bạn</button><p style="color:var(--muted);font-size:11px;margin-top:8px">Nhãn xanh = khung đạt, đỏ = còn góc lỗi. <kbd>Tab</kbd> ẩn/hiện.</p>';
+  el.querySelectorAll('.camItem').forEach(d => d.onclick = () => selectCam(cams.find(c => c.id === d.dataset.cam)));
+  $('#addPano').onclick = () => $('#panoFile').click();
+}
+function selectCam(c) { rb.cam = c; rb.mode = null; rb.pending = null; rb.rulerA = null; rb.sel = -1; changed(); }
+// ---- ảnh 360° thật ----
+let panoTarget = null; // camera cần gán lại ảnh (null = tạo camera mới)
+const nextCamId = () => 'c' + (Math.max(0, ...cams.map(c => parseInt(c.id.slice(1)) || 0)) + 1);
+function newPanoCam(name) {
+  return { id: nextCamId(), name: name.replace(/\.[^.]+$/, '').slice(0, 22), gt: null, isPano: true, pos: { x: 0, y: 0 }, h: 1.5, hidden: 0, yaw: 0, pitch: -0.2, fov: 80, pano: null, box: newBox(), hist: [], fut: [] };
+}
+function loadPanoFiles(files) {
+  files = [...files].filter(f => f.type.startsWith('image/'));
+  if (!files.length) return;
+  if (panoTarget && files.length > 1) files = files.slice(0, 1);
+  let first = null;
+  files.forEach(f => {
+    const c = panoTarget || newPanoCam(f.name);
+    if (!panoTarget) cams.push(c);
+    first = first || c;
+    new THREE.TextureLoader().load(URL.createObjectURL(f), tex => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      if (c.pano) c.pano.dispose();
+      c.pano = tex; c.panoName = f.name;
+      if (Math.abs(tex.image.width / tex.image.height - 2) > 0.1) toast('⚠ Ảnh không có tỉ lệ 2:1 – có thể không phải ảnh 360° equirectangular');
+      changed();
+    }, undefined, () => toast('Không đọc được ảnh ' + f.name));
+  });
+  panoTarget = null;
+  selectCam(first); saveLocal();
+  toast(`Đã thêm ${files.length} ảnh 360° – nhập đúng chiều cao camera ở panel phải`);
+}
+$('#panoFile').onchange = e => { loadPanoFiles(e.target.files); e.target.value = ''; };
+rbStage.addEventListener('dragover', e => { e.preventDefault(); rbStage.style.outline = '3px dashed var(--accent)'; });
+rbStage.addEventListener('dragleave', () => { rbStage.style.outline = ''; });
+rbStage.addEventListener('drop', e => { e.preventDefault(); rbStage.style.outline = ''; panoTarget = null; loadPanoFiles(e.dataTransfer.files); });
+
+// ---- lưu / mở bài ----
+const LS_KEY = 'floorplan-trainer-v1';
+function serialize() {
+  return { v: 1, savedAt: new Date().toISOString(), cams: cams.map(c => ({ id: c.id, name: c.name, gt: c.gt, isPano: !!c.isPano, panoName: c.panoName || '', pos: c.pos, h: c.h, hidden: c.hidden, yaw: c.yaw, pitch: c.pitch, fov: c.fov, box: c.box })), plan };
+}
+function restore(data) {
+  if (!data || data.v !== 1) throw new Error('File không đúng định dạng');
+  for (const s of data.cams) {
+    let c = cams.find(x => x.id === s.id && !!x.isPano === !!s.isPano);
+    if (!c) { if (!s.isPano) continue; c = newPanoCam(s.name); cams.push(c); }
+    Object.assign(c, { id: s.id, name: s.name, panoName: s.panoName, pos: s.pos, h: s.h, hidden: s.hidden, yaw: s.yaw, pitch: s.pitch, fov: s.fov, box: s.box, hist: [], fut: [] });
+  }
+  plan = data.plan || { rooms: [], furn: [], sketches: [] }; planHist = []; planFut = []; sel2 = null;
+  selectCam(cams[0]);
+  const need = cams.filter(c => c.isPano && !c.pano).length;
+  if (need) toast(`Đã mở bài – còn ${need} camera cần gán lại ảnh 360° (chọn camera → “Gán ảnh”)`);
+}
+let saveT;
+function saveLocal() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(LS_KEY, JSON.stringify(serialize())); } catch (e) { /* bộ nhớ trình duyệt không khả dụng */ } }, 400); }
+function downloadJSON() {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(serialize(), null, 1)], { type: 'application/json' }));
+  a.download = 'floorplan-bai-lam.json'; a.click();
 }
-document.getElementById('undo').onclick = undo;
-document.getElementById('delete').onclick = deleteSelected;
-document.getElementById('clear').onclick = clearAll;
-document.getElementById('png').onclick = () => {
-  const helpers = [transform, grid];
-  helpers.forEach(h => h.visible = false);
-  renderer.render(scene, camera);
-  renderer.domElement.toBlob(b => download(b, 'draw3d.png'));
-  helpers.forEach(h => h.visible = true);
+$('#btnSave').onclick = downloadJSON;
+$('#btnOpen').onclick = () => $('#jsonFile').click();
+$('#jsonFile').onchange = e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  f.text().then(t => { restore(JSON.parse(t)); saveLocal(); }).catch(err => toast('Không mở được: ' + err.message));
 };
-document.getElementById('glb').onclick = () => {
-  new GLTFExporter().parse(drawing, r => download(new Blob([r], { type: 'model/gltf-binary' }), 'draw3d.glb'),
-    err => alert('Lỗi xuất GLB: ' + err), { binary: true });
+$('#btnNew').onclick = () => {
+  if (!confirm('Xoá toàn bộ bài làm (khung Roombox, mặt bằng 2D, camera ảnh của bạn) và làm lại từ đầu?')) return;
+  try { localStorage.removeItem(LS_KEY); } catch (e) { }
+  location.reload();
 };
+function renderRbPanel() {
+  const el = $('#rbPanel'), c = rb.cam, b = c.box;
+  const o = b.openings[rb.sel];
+  if (o) {
+    const seg = (key, opts) => `<div class="seg">${opts.map(([v, t]) => `<button class="btn small ${o[key] === v ? 'on' : ''}" data-k="${key}" data-v="${v}">${t}</button>`).join('')}</div>`;
+    el.innerHTML = `<h3>${OPEN_NAME[o.type]} đang chọn</h3>
+      <div class="row"><label>Loại <kbd>1</kbd></label>${seg('type', [['door', 'Cửa đi'], ['window', 'Cửa sổ'], ['missing', 'Tường khuyết']])}</div>
+      <div class="kv"><span>Rộng</span><span>${(o.u2 - o.u1).toFixed(2)} m</span><span>Cao đáy</span><span>${o.bottom.toFixed(2)} m</span><span>Cao đỉnh</span><span>${o.top == null ? 'sát trần' : o.top.toFixed(2) + ' m'}</span></div>
+      ${o.type === 'door' ? `<hr>
+      <div class="row"><label>Kiểu</label>${seg('kind', [['swing', 'Cánh mở'], ['sliding', 'Trượt']])}</div>
+      <div class="row"><label>Số cánh</label><div class="seg"><button class="btn small ${!o.double ? 'on' : ''}" data-k="double" data-v="0">Đơn</button><button class="btn small ${o.double ? 'on' : ''}" data-k="double" data-v="1">Đôi (Double)</button></div></div>
+      <div class="row"><label>Chiều mở</label>${seg('swing', [['in', 'Đẩy vào'], ['out', 'Kéo ra']])}</div>
+      <div class="row"><label>Bản lề</label>${seg('hinge', [['left', 'Trái'], ['right', 'Phải']])}</div>
+      <div class="row"><label>Cửa chính</label><input type="checkbox" id="opFront" ${o.front ? 'checked' : ''}> Front door</div>
+      <p>Cửa rộng 1,2–2,1 m tự bật cửa đôi.</p>` : ''}
+      ${o.type === 'missing' ? `<hr><div class="row"><label>Kéo giãn</label><div class="seg">
+        <button class="btn small" data-st="start" title="Kéo về đầu tường">⇤</button><button class="btn small" data-st="end" title="Kéo tới cuối tường">⇥</button>
+        <button class="btn small" data-st="full" title="Phủ kín cả mặt tường">⇔</button><button class="btn small" data-st="up" title="Cao sát trần">⇡</button>
+        <button class="btn small danger" data-st="del" title="Xoá">✕</button></div></div>` : ''}
+      <hr><button class="btn danger" id="opDel">🗑 Xoá (Delete)</button>`;
+    el.querySelectorAll('[data-k]').forEach(btn => btn.onclick = () => {
+      commit(); const k = btn.dataset.k, v = btn.dataset.v;
+      if (k === 'type') setOpeningType(o, v); else if (k === 'double') o.double = v === '1'; else o[k] = v;
+      changed();
+    });
+    el.querySelectorAll('[data-st]').forEach(btn => btn.onclick = () => {
+      commit(); const L = dist(b.pts[o.wall], b.pts[(o.wall + 1) % b.pts.length]);
+      ({ start: () => o.u1 = 0, end: () => o.u2 = L, full: () => { o.u1 = 0; o.u2 = L; }, up: () => { o.top = null; o.bottom = 0; }, del: () => { b.openings.splice(rb.sel, 1); rb.sel = -1; } })[btn.dataset.st]();
+      changed();
+    });
+    const fr = $('#opFront'); if (fr) fr.onchange = () => { commit(); o.front = fr.checked; changed(); };
+    $('#opDel').onclick = () => { commit(); b.openings.splice(rb.sel, 1); rb.sel = -1; changed(); };
+    return;
+  }
+  const n = b.pts.length, area = n >= 3 ? Math.abs(polyArea2(b.pts)) / 2 : 0, per = wallsOf(b).reduce((s, i) => s + dist(b.pts[i], b.pts[(i + 1) % n]), 0);
+  const bad = b.pts.filter((p, i) => b.closed && p.lock && Math.abs(cornerAngle(b.pts, i) - 90) > 3).length;
+  const avgH = n ? b.pts.reduce((s, p) => s + p.h, 0) / n : 0;
+  el.innerHTML = `<h3>${c.name}</h3>
+    <div class="kv">
+      <span>Trạng thái</span><span style="color:${camOk(c) ? 'var(--ok)' : n ? 'var(--bad)' : 'var(--muted)'};font-weight:700">${camOk(c) ? 'Đạt' : n ? (b.closed ? bad + ' góc lỗi' : 'Chưa khép') : 'Chưa dựng'}</span>
+      <span>Số góc</span><span>${n}</span><span>Chu vi</span><span>${per.toFixed(2)} m</span><span>Diện tích</span><span>${area.toFixed(2)} m²</span>
+      <span>Trần TB</span><span>${b.closed ? avgH.toFixed(2) + ' m' : '–'}</span><span>Cửa/cửa sổ</span><span>${b.openings.length}</span><span>Thước đo</span><span>${b.rulers.length}</span>
+    </div>
+    ${c.isPano ? `<hr><h3>Ảnh 360° của bạn</h3>
+      <div class="row"><label>Tên</label><input type="text" id="camName" value="${c.name.replace(/"/g, '&quot;')}"></div>
+      <div class="row"><label>Cao camera</label><input type="number" id="camH" step="0.05" min="0.5" max="3" value="${c.h}"> m</div>
+      <p>${c.pano ? 'Ảnh: ' + (c.panoName || '') : '<b style="color:var(--bad)">Chưa có ảnh – bấm “Gán ảnh”.</b>'}</p>
+      <p>Chiều cao camera quyết định tỉ lệ kích thước. Hãy dùng thước <kbd>R</kbd> đo 1 vật đã biết (cửa đi ~2,0–2,1 m) rồi chỉnh số này cho khớp.</p>
+      <div class="row"><button class="btn small" id="camImg">🖼 Gán ảnh</button><button class="btn small danger" id="camDel">Xoá camera</button></div><hr>` : ''}
+    <div class="row"><button class="btn" id="bAi">✨ AI Suggest (S)</button><button class="btn" id="bClose" ${b.closed || n < 3 ? 'disabled' : ''}>Khép phòng (Enter)</button></div>
+    <div class="row"><button class="btn small" id="bD">D cửa đi</button><button class="btn small" id="bW">W cửa sổ</button><button class="btn small" id="bM">M tường khuyết</button></div>
+    <div class="row"><button class="btn small" id="bUndo">↶ Undo</button><button class="btn small" id="bRedo">↷ Redo</button><button class="btn small danger" id="bReset">Xoá khung</button></div>
+    <hr><h3>Màu góc</h3>
+    <p>⚪ Trắng: chuẩn 90° (sai số ≤ 3°) · 🟡 Vàng: lệch nhẹ · 🔴 Đỏ: lệch nhiều · 🔵 Xanh dương: đã tắt khoá 90° (Alt+click vào góc).</p>
+    <h3>Mẹo</h3>
+    <p>Kéo chuột để nhìn quanh, lăn chuột để zoom. Dùng kính lúp (góc dưới phải) để soi chân tường. Đường đứt nét là đường gióng ngang/dọc – dùng để bắt góc bị che khuất.</p>`;
+  $('#bAi').onclick = aiSuggest; $('#bClose').onclick = closeRoom;
+  $('#bD').onclick = () => setMode('door'); $('#bW').onclick = () => setMode('window'); $('#bM').onclick = () => setMode('missing');
+  $('#bUndo').onclick = rbUndo; $('#bRedo').onclick = rbRedo;
+  $('#bReset').onclick = () => { if (!n) return; commit(); c.box = newBox(); rb.sel = -1; changed(); };
+  const ch = $('#camH'); if (ch) ch.onchange = () => { c.h = clamp(parseFloat(ch.value) || 1.5, .5, 3); saveLocal(); };
+  const cn = $('#camName'); if (cn) cn.onchange = () => { c.name = cn.value.trim() || c.id.toUpperCase(); changed(); };
+  const ci = $('#camImg'); if (ci) ci.onclick = () => { panoTarget = c; $('#panoFile').click(); };
+  const cd = $('#camDel'); if (cd) cd.onclick = () => {
+    if (!confirm(`Xoá ${c.name} cùng khung đã dựng?`)) return;
+    cams.splice(cams.indexOf(c), 1);
+    plan.rooms = plan.rooms.filter(r => r.camId !== c.id);
+    if (c.pano) c.pano.dispose();
+    selectCam(cams[0]);
+  };
+}
+function setMode(m) {
+  if (!box().closed) return toast('Cần khép kín khung sàn trước khi thêm cửa');
+  rb.mode = m; rb.pending = null; rb.sel = -1; changed();
+}
+function changed() { renderCamList(); renderRbPanel(); if (activeTab === 'plan') renderPlanPanel(); saveLocal(); }
+$('#magBtn').onclick = () => { rb.magOn = !rb.magOn; $('#magBtn').textContent = '🔍 Kính lúp: ' + (rb.magOn ? 'bật' : 'tắt'); };
 
-// ---------- Keyboard ----------
-addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT') return;
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
-  switch (e.key.toLowerCase()) {
-    case 'v': setTool('select'); break;
-    case 'p': setTool('pen'); break;
-    case 'w': transform.setMode('translate'); break;
-    case 'e': transform.setMode('rotate'); break;
-    case 'r': transform.setMode('scale'); break;
-    case 'delete': case 'backspace': deleteSelected(); break;
-    case 'escape': select(null); break;
+function rbKey(e, k) {
+  if (k === 'tab') { e.preventDefault(); $('#camList').classList.toggle('hidden'); return; }
+  if (e.ctrlKey && k === 'z') { e.preventDefault(); e.shiftKey ? rbRedo() : rbUndo(); return; }
+  if (e.ctrlKey && k === 'y') { e.preventDefault(); rbRedo(); return; }
+  if (e.ctrlKey) return;
+  const b = box();
+  switch (k) {
+    case 'd': setMode('door'); break;
+    case 'w': setMode('window'); break;
+    case 'm': case 'a': setMode('missing'); break;
+    case '1': { const o = b.openings[rb.sel]; if (o) { commit(); setOpeningType(o, { door: 'window', window: 'missing', missing: 'door' }[o.type]); changed(); } break; }
+    case 's': aiSuggest(); break;
+    case 'enter': closeRoom(); break;
+    case 'escape': rb.mode = null; rb.pending = null; rb.rulerA = null; rb.sel = -1; changed(); break;
+    case 'delete': case 'backspace': if (b.openings[rb.sel]) { commit(); b.openings.splice(rb.sel, 1); rb.sel = -1; changed(); } break;
+  }
+}
+
+/* =====================================================================
+   EXPORT 2D
+   ===================================================================== */
+let plan = { rooms: [], furn: [], sketches: [] }, planHist = [], planFut = [];
+function pushPlan() { planHist.push(JSON.stringify(plan)); if (planHist.length > 200) planHist.shift(); planFut = []; saveLocal(); }
+function exportCam(c) {
+  const b = c.box;
+  if (!b.closed || b.pts.length < 3) return false;
+  const old = plan.rooms.find(r => r.camId === c.id);
+  const rotK = old ? old.rot : 0, ang = -(b.axis || 0) + (c.hidden + rotK) * Math.PI / 2;
+  let pts = b.pts.map(p => rot2({ x: p.x - c.pos.x, y: p.y - c.pos.y }, ang));
+  pts = pts.map(p => ({ x: Math.round(p.x * 1000) / 1000, y: Math.round(p.y * 1000) / 1000 }));
+  let off;
+  if (old) off = { x: old.cam.x, y: old.cam.y };
+  else {
+    const minX = Math.min(...pts.map(p => p.x)), minY = Math.min(...pts.map(p => p.y));
+    let sx = 0, sy = 0;
+    if (plan.rooms.length) { sx = Math.max(...plan.rooms.flatMap(r => r.pts.map(p => p.x))) + 1.2; sy = Math.min(...plan.rooms.flatMap(r => r.pts.map(p => p.y))); }
+    off = { x: sx - minX, y: sy - minY };
+  }
+  pts = pts.map(p => ({ x: p.x + off.x, y: p.y + off.y }));
+  const room = {
+    id: old ? old.id : uid(), camId: c.id, name: old ? old.name : '', type: old ? old.type : 'other', rot: rotK,
+    pts, walls: pts.map(() => 3), cam: { ...off }, label: centroid(pts),
+    openings: b.openings.map(o => ({ edge: o.wall, u1: o.u1, u2: o.u2, type: o.type, bottom: o.bottom, top: o.top, double: o.double, kind: o.kind, swing: o.swing, hinge: o.hinge, front: o.front })),
+  };
+  if (old) plan.rooms[plan.rooms.indexOf(old)] = room; else plan.rooms.push(room);
+  return true;
+}
+function doExport(which) {
+  $('#menuExport').style.display = 'none';
+  const list = which === 'all' ? cams : [rb.cam];
+  pushPlan();
+  const ok = list.filter(exportCam), skip = list.length - ok.length;
+  if (!ok.length) { planHist.pop(); return toast('Chưa có phòng nào khép kín để xuất'); }
+  toast(`Đã xuất ${ok.length} phòng sang 2D${skip ? ` · bỏ qua ${skip} camera chưa khép kín` : ''}`);
+  setTab('plan'); fitView(); changed();
+}
+$('#btnExport').onclick = e => { e.stopPropagation(); const m = $('#menuExport'); m.style.display = m.style.display === 'block' ? 'none' : 'block'; };
+document.querySelectorAll('[data-exp]').forEach(b => b.onclick = () => doExport(b.dataset.exp));
+document.addEventListener('click', () => $('#menuExport').style.display = 'none');
+
+/* =====================================================================
+   TAB 2D
+   ===================================================================== */
+const pc = $('#planCanvas'), pctx = pc.getContext('2d');
+const view2 = { s: 50, ox: 300, oy: 150 };
+let tool2 = 'select', sel2 = null, drag2 = null, mouse2 = { x: 0, y: 0 }, guides2 = [], sketchStart = null;
+const keys2 = new Set();
+let dpr = Math.min(devicePixelRatio, 2);
+new ResizeObserver(() => { dpr = Math.min(devicePixelRatio, 2); pc.width = pc.clientWidth * dpr; pc.height = pc.clientHeight * dpr; }).observe(pc);
+const toS = p => ({ x: p.x * view2.s + view2.ox, y: p.y * view2.s + view2.oy });
+const toW = p => ({ x: (p.x - view2.ox) / view2.s, y: (p.y - view2.oy) / view2.s });
+let TH = {};
+function readTheme() { const cs = getComputedStyle(document.body); for (const k of ['canvas', 'grid', 'grid2', 'wall', 'accent', 'text', 'muted', 'bad']) TH[k] = cs.getPropertyValue('--' + k).trim(); TH.dark = document.body.classList.contains('dark'); }
+readTheme();
+const roomById = id => plan.rooms.find(r => r.id === id);
+const roomName = r => r.name || TYPES[r.type];
+const edgePts = (r, i) => [r.pts[i], r.pts[(i + 1) % r.pts.length]];
+function openingSeg(r, o) {
+  const [a, b] = edgePts(r, o.edge), L = dist(a, b), d = { x: (b.x - a.x) / L, y: (b.y - a.y) / L };
+  const u1 = clamp(o.u1, 0, L), u2 = clamp(o.u2, 0, L);
+  return { p1: { x: a.x + d.x * u1, y: a.y + d.y * u1 }, p2: { x: a.x + d.x * u2, y: a.y + d.y * u2 }, d, n: inwardNormal(r.pts, o.edge), w: u2 - u1 };
+}
+function edgeYellow(a, b) { const ang = Math.abs(Math.atan2(b.y - a.y, b.x - a.x) / DEG) % 90, off = Math.min(ang, 90 - ang); return off > 0.15 && off < 8; }
+function nearMissVerts() {
+  const out = [];
+  plan.rooms.forEach(r => r.pts.forEach(p => {
+    for (const o of plan.rooms) { if (o === r) continue; for (const q of o.pts) { const d = dist(p, q); if (d > 0.008 && d < 0.2) { out.push(p); return; } } }
+  }));
+  return out;
+}
+function linked(A, B) {
+  const e = 0.03;
+  for (const p of A.pts) for (const q of B.pts) if (dist(p, q) < e) return true;
+  for (let i = 0; i < A.pts.length; i++) {
+    const [a1, a2] = edgePts(A, i), L = dist(a1, a2), d = { x: (a2.x - a1.x) / L, y: (a2.y - a1.y) / L };
+    for (let j = 0; j < B.pts.length; j++) {
+      const [b1, b2] = edgePts(B, j);
+      const off = p => Math.abs((p.x - a1.x) * d.y - (p.y - a1.y) * d.x);
+      if (off(b1) > e || off(b2) > e) continue;
+      const t1 = (b1.x - a1.x) * d.x + (b1.y - a1.y) * d.y, t2 = (b2.x - a1.x) * d.x + (b2.y - a1.y) * d.y;
+      if (Math.min(L, Math.max(t1, t2)) - Math.max(0, Math.min(t1, t2)) > 0.1) return true;
+    }
+  }
+  return false;
+}
+function cluster(room) {
+  const out = [room], q = [room];
+  while (q.length) { const r = q.pop(); for (const o of plan.rooms) if (!out.includes(o) && linked(r, o)) { out.push(o); q.push(o); } }
+  return out;
+}
+function furnLocal(f, p) { const l = rot2({ x: p.x - f.x, y: p.y - f.y }, -f.rot * DEG); return l; }
+function inFurn(f, p, pad = 0) { const l = furnLocal(f, p); return Math.abs(l.x) <= f.w / 2 + pad && Math.abs(l.y) <= f.h / 2 + pad; }
+const insideAny = (rooms, p) => rooms.some(r => pointInPoly(p, r.pts));
+
+// ---- vẽ 2D ----
+function drawFurn(g, f, selected) {
+  const s = toS(f), S = view2.s, w = f.w * S, h = f.h * S;
+  g.save(); g.translate(s.x, s.y); g.rotate(f.rot * DEG);
+  g.strokeStyle = selected ? TH.accent : TH.wall; g.fillStyle = TH.canvas; g.lineWidth = 1.3;
+  const R = (x, y, ww, hh, r = 0) => { g.beginPath(); g.roundRect(x, y, ww, hh, r); g.fill(); g.stroke(); };
+  const E = (x, y, rx, ry) => { g.beginPath(); g.ellipse(x, y, Math.max(rx, .5), Math.max(ry, .5), 0, 0, 7); g.fill(); g.stroke(); };
+  const Ln = (x1, y1, x2, y2) => { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+  switch (f.kind) {
+    case 'bathtub': R(-w / 2, -h / 2, w, h, 4); R(-w / 2 + .07 * S, -h / 2 + .07 * S, w - .14 * S, h - .14 * S, Math.min(w, h) * .3); E(w / 2 - .2 * S, 0, .03 * S, .03 * S); break;
+    case 'toilet': R(-w / 2, -h / 2, w, h * .28, 2); E(0, -h / 2 + h * .28 + h * .36, w * .42, h * .34); break;
+    case 'sink': R(-w / 2, -h / 2, w, h, 3); E(0, h * .05, w * .33, h * .3); break;
+    case 'shower': R(-w / 2, -h / 2, w, h); Ln(-w / 2, -h / 2, w / 2, h / 2); Ln(w / 2, -h / 2, -w / 2, h / 2); E(0, 0, .04 * S, .04 * S); break;
+    case 'stove': R(-w / 2, -h / 2, w, h); for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) E(x * w / 4, y * h / 4, w * .15, h * .15); break;
+    case 'fridge': R(-w / 2, -h / 2, w, h); Ln(-w / 2, -h / 2 + h * .2, w / 2, -h / 2 + h * .2); g.fillStyle = TH.wall; g.font = `${Math.max(8, S * .2)}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('TL', 0, h * .1); break;
+    case 'washer': R(-w / 2, -h / 2, w, h); E(0, 0, w * .32, h * .32); break;
+    case 'bed': R(-w / 2, -h / 2, w, h, 3); R(-w / 2 + w * .08, -h / 2 + h * .05, w * .38, h * .15, 4); R(w * .04, -h / 2 + h * .05, w * .38, h * .15, 4); Ln(-w / 2, -h / 2 + h * .32, w / 2, -h / 2 + h * .32); break;
+    case 'sofa': R(-w / 2, -h / 2, w, h, 4); R(-w / 2, -h / 2, w, h * .28, 3); R(-w / 2, -h / 2, w * .1, h, 3); R(w / 2 - w * .1, -h / 2, w * .1, h, 3); break;
+    default: R(-w / 2, -h / 2, w, h, 2); R(-w / 2 + 4, -h / 2 + 4, w - 8, h - 8, 2);
+  }
+  if (selected) { g.setLineDash([4, 3]); g.strokeStyle = TH.accent; g.strokeRect(-w / 2 - 3, -h / 2 - 3, w + 6, h + 6); g.setLineDash([]); g.fillStyle = TH.accent; g.fillRect(w / 2 - 4, h / 2 - 4, 8, 8); }
+  g.restore();
+}
+function strokeWall(g, a, b, type, color) {
+  const A = toS(a), B = toS(b);
+  g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y);
+  if (type === 1) { g.setLineDash([6, 4]); g.lineWidth = 1.5; } else { g.setLineDash([]); g.lineWidth = Math.max(2, WALL_W[type] * view2.s); }
+  g.strokeStyle = color; g.lineCap = type === 1 ? 'butt' : 'square'; g.stroke(); g.setLineDash([]);
+}
+function draw2D() {
+  const g = pctx, W = pc.clientWidth, H = pc.clientHeight, S = view2.s;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.fillStyle = TH.canvas; g.fillRect(0, 0, W, H);
+  // lưới
+  const tl = toW({ x: 0, y: 0 }), br = toW({ x: W, y: H }), step = S >= 40 ? 0.5 : 1;
+  for (let x = Math.floor(tl.x / step) * step; x <= br.x; x += step) { const sx = toS({ x, y: 0 }).x; g.strokeStyle = Math.abs(x % 1) < 1e-6 ? TH.grid2 : TH.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(sx, 0); g.lineTo(sx, H); g.stroke(); }
+  for (let y = Math.floor(tl.y / step) * step; y <= br.y; y += step) { const sy = toS({ x: 0, y }).y; g.strokeStyle = Math.abs(y % 1) < 1e-6 ? TH.grid2 : TH.grid; g.beginPath(); g.moveTo(0, sy); g.lineTo(W, sy); g.stroke(); }
+
+  const selRoom = sel2 && sel2.id ? roomById(sel2.id) : null;
+  const selCluster = sel2 && sel2.kind === 'room' && selRoom ? cluster(selRoom) : [];
+  // nền phòng
+  for (const r of plan.rooms) {
+    g.beginPath(); r.pts.forEach((p, i) => { const s = toS(p); i ? g.lineTo(s.x, s.y) : g.moveTo(s.x, s.y); }); g.closePath();
+    g.globalAlpha = TH.dark ? .22 : .5; g.fillStyle = TYPE_COL[r.type]; g.fill(); g.globalAlpha = 1;
+    if (selCluster.includes(r) && r !== selRoom) { g.globalAlpha = .12; g.fillStyle = TH.accent; g.fill(); g.globalAlpha = 1; }
+    if (r === selRoom && sel2.kind === 'room') { g.globalAlpha = .18; g.fillStyle = TH.accent; g.fill(); g.globalAlpha = 1; }
+  }
+  for (const f of plan.furn) drawFurn(g, f, sel2 && sel2.kind === 'furn' && sel2.id === f.id);
+  // tường
+  for (const r of plan.rooms) for (let i = 0; i < r.pts.length; i++) {
+    const [a, b] = edgePts(r, i);
+    const isSel = sel2 && sel2.kind === 'wall' && sel2.id === r.id && sel2.edge === i;
+    strokeWall(g, a, b, r.walls[i], isSel ? TH.accent : edgeYellow(a, b) ? '#f2b705' : TH.wall);
+  }
+  for (const s of plan.sketches) strokeWall(g, s.a, s.b, s.type, sel2 && sel2.kind === 'sketch' && sel2.id === s.id ? TH.accent : TH.wall);
+  // cửa
+  for (const r of plan.rooms) r.openings.forEach((o, k) => {
+    const sg = openingSeg(r, o), A = toS(sg.p1), B = toS(sg.p2), isSel = sel2 && sel2.kind === 'opening' && sel2.id === r.id && sel2.idx === k;
+    const ww = Math.max(4, WALL_W[r.walls[o.edge]] * S + 3);
+    g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.strokeStyle = TH.canvas; g.lineWidth = ww; g.lineCap = 'butt'; g.stroke();
+    g.strokeStyle = isSel ? TH.accent : TH.wall; g.lineWidth = 1.3;
+    const nx = sg.n.x, ny = sg.n.y;
+    if (o.type === 'window') {
+      for (const t of [-.5, 0, .5]) { g.beginPath(); g.moveTo(A.x + nx * ww * t, A.y + ny * ww * t); g.lineTo(B.x + nx * ww * t, B.y + ny * ww * t); g.stroke(); }
+    } else if (o.type === 'missing') {
+      g.setLineDash([5, 4]); g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.stroke(); g.setLineDash([]);
+    } else if (o.kind === 'sliding') {
+      const off = ww * .25;
+      g.beginPath(); g.moveTo(A.x + nx * off, A.y + ny * off); g.lineTo(A.x + (B.x - A.x) * .6 + nx * off, A.y + (B.y - A.y) * .6 + ny * off); g.stroke();
+      g.beginPath(); g.moveTo(B.x - nx * off, B.y - ny * off); g.lineTo(B.x + (A.x - B.x) * .6 - nx * off, B.y + (A.y - B.y) * .6 - ny * off); g.stroke();
+    } else {
+      const side = o.swing === 'out' ? -1 : 1, sn = { x: nx * side, y: ny * side };
+      const leaves = o.double ? [[A, B, .5], [B, A, .5]] : (o.hinge === 'right' ? [[B, A, 1]] : [[A, B, 1]]);
+      for (const [h, other, frac] of leaves) {
+        const len = Math.hypot(other.x - h.x, other.y - h.y) * frac;
+        const tip = { x: h.x + sn.x * len, y: h.y + sn.y * len };
+        g.beginPath(); g.moveTo(h.x, h.y); g.lineTo(tip.x, tip.y); g.stroke();
+        const a0 = Math.atan2(other.y - h.y, other.x - h.x), a1 = Math.atan2(sn.y, sn.x);
+        let diff = a1 - a0; while (diff > Math.PI) diff -= 2 * Math.PI; while (diff < -Math.PI) diff += 2 * Math.PI;
+        g.beginPath(); g.arc(h.x, h.y, len, a0, a1, diff < 0); g.setLineDash([3, 3]); g.stroke(); g.setLineDash([]);
+      }
+    }
+    if (o.front) {
+      const m = { x: (A.x + B.x) / 2 - nx * (ww + 12), y: (A.y + B.y) / 2 - ny * (ww + 12) };
+      g.fillStyle = '#e5484d'; g.font = '600 10px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('FRONT', m.x, m.y);
+    }
+  });
+  // camera + nhãn
+  for (const r of plan.rooms) {
+    const c = toS(r.cam), rad = Math.max(6, .2 * S);
+    g.beginPath(); g.arc(c.x, c.y, rad, 0, 7); g.fillStyle = 'rgba(47,107,255,.15)'; g.fill(); g.strokeStyle = TH.accent; g.lineWidth = 1.5; g.stroke();
+    g.beginPath(); g.arc(c.x, c.y, 2.5, 0, 7); g.fillStyle = TH.accent; g.fill();
+    g.fillStyle = TH.accent; g.font = '600 9px system-ui'; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(r.camId.toUpperCase(), c.x, c.y + rad + 2);
+    const L = toS(r.label), bad = labelBad(r), lsel = sel2 && sel2.kind === 'label' && sel2.id === r.id;
+    g.textBaseline = 'middle'; g.font = '700 13px system-ui'; g.fillStyle = bad ? '#e5484d' : lsel ? TH.accent : TH.text;
+    g.fillText(roomName(r), L.x, L.y - 7);
+    g.font = '11px system-ui'; g.fillStyle = bad ? '#e5484d' : TH.muted; g.fillText((Math.abs(polyArea2(r.pts)) / 2).toFixed(1) + ' m²', L.x, L.y + 8);
+  }
+  // đỉnh
+  const nm = nearMissVerts();
+  for (const r of plan.rooms) {
+    const show = r === selRoom || (drag2 && drag2.type === 'vertex' && drag2.room === r);
+    r.pts.forEach(p => { if (!show) return; const s = toS(p); g.fillStyle = TH.canvas; g.strokeStyle = TH.accent; g.lineWidth = 1.5; g.fillRect(s.x - 4, s.y - 4, 8, 8); g.strokeRect(s.x - 4, s.y - 4, 8, 8); });
+  }
+  nm.forEach(p => { const s = toS(p); g.beginPath(); g.arc(s.x, s.y, 6, 0, 7); g.strokeStyle = '#f2b705'; g.lineWidth = 2; g.stroke(); });
+  // đường gióng
+  g.setLineDash([5, 5]); g.strokeStyle = TH.accent; g.lineWidth = 1;
+  for (const gd of guides2) { g.beginPath(); if (gd.x != null) { const sx = toS({ x: gd.x, y: 0 }).x; g.moveTo(sx, 0); g.lineTo(sx, H); } else { const sy = toS({ x: 0, y: gd.y }).y; g.moveTo(0, sy); g.lineTo(W, sy); } g.stroke(); }
+  g.setLineDash([]);
+  if (tool2 === 'sketch' && sketchStart) { const a = toS(sketchStart), b = toS(snapSketch(toW(mouse2))); g.strokeStyle = TH.accent; g.lineWidth = 2; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); g.fillStyle = TH.text; g.font = '11px system-ui'; g.fillText(dist(sketchStart, toW({ x: b.x, y: b.y })).toFixed(2) + ' m', (a.x + b.x) / 2 + 10, (a.y + b.y) / 2 - 10); }
+  if (!plan.rooms.length) { g.fillStyle = TH.muted; g.font = '15px system-ui'; g.textAlign = 'center'; g.fillText('Chưa có phòng. Dựng khung ở tab Roombox rồi bấm “Export to 2D”.', W / 2, H / 2); }
+  // scale bar
+  g.fillStyle = TH.muted; g.fillRect(W - 20 - S, H - 22, S, 3); g.font = '11px system-ui'; g.textAlign = 'center'; g.fillText('1 m', W - 20 - S / 2, H - 32);
+}
+function labelBad(r) {
+  if (dist(r.label, r.cam) < 0.55) return true;
+  return plan.furn.some(f => inFurn(f, r.label, 0.15));
+}
+
+// ---- hit test 2D ----
+function hit2(w) {
+  const tol = 8 / view2.s;
+  if (sel2 && sel2.kind === 'furn') { const f = plan.furn.find(x => x.id === sel2.id); if (f) { const l = furnLocal(f, w); if (Math.abs(l.x - f.w / 2) < tol && Math.abs(l.y - f.h / 2) < tol) return { kind: 'handle', id: f.id }; } }
+  for (const r of plan.rooms) for (let i = 0; i < r.pts.length; i++) if (dist(r.pts[i], w) < tol) return { kind: 'vertex', id: r.id, idx: i };
+  for (const r of plan.rooms) if (Math.abs(w.x - r.label.x) < 45 / view2.s && Math.abs(w.y - r.label.y) < 15 / view2.s) return { kind: 'label', id: r.id };
+  for (let i = plan.furn.length - 1; i >= 0; i--) if (inFurn(plan.furn[i], w)) return { kind: 'furn', id: plan.furn[i].id };
+  for (const r of plan.rooms) for (let k = 0; k < r.openings.length; k++) { const sg = openingSeg(r, r.openings[k]); if (distSeg(w, sg.p1, sg.p2) < 6 / view2.s) return { kind: 'opening', id: r.id, idx: k }; }
+  for (const s of plan.sketches) if (distSeg(w, s.a, s.b) < 6 / view2.s) return { kind: 'sketch', id: s.id };
+  for (const r of plan.rooms) for (let i = 0; i < r.pts.length; i++) { const [a, b] = edgePts(r, i); if (distSeg(w, a, b) < 5 / view2.s) return { kind: 'wall', id: r.id, edge: i }; }
+  for (let i = plan.rooms.length - 1; i >= 0; i--) if (pointInPoly(w, plan.rooms[i].pts)) return { kind: 'room', id: plan.rooms[i].id };
+  return null;
+}
+function removeVertex2(r, i) {
+  const n = r.pts.length; if (n <= 3) return toast('Phòng cần ít nhất 3 góc');
+  const prev = (i - 1 + n) % n;
+  r.openings = r.openings.filter(o => o.edge !== prev && o.edge !== i).map(o => (o.edge > i ? { ...o, edge: o.edge - 1 } : o));
+  r.walls.splice(i, 1); r.pts.splice(i, 1);
+}
+function snapMove(movPts, statPts, tol) {
+  let best = null;
+  for (const m of movPts) for (const s of statPts) { const d = dist(m, s); if (d < tol && (!best || d < best.d)) best = { d, dx: s.x - m.x, dy: s.y - m.y }; }
+  if (best) return { dx: best.dx, dy: best.dy, g: [] };
+  let bx = null, by = null;
+  for (const m of movPts) for (const s of statPts) {
+    if (dist(m, s) > 4) continue;
+    const ax = Math.abs(s.x - m.x), ay = Math.abs(s.y - m.y);
+    if (ax < tol && (!bx || ax < bx.a)) bx = { a: ax, v: s.x - m.x, x: s.x };
+    if (ay < tol && (!by || ay < by.a)) by = { a: ay, v: s.y - m.y, y: s.y };
+  }
+  const g = []; if (bx) g.push({ x: bx.x }); if (by) g.push({ y: by.y });
+  return { dx: bx ? bx.v : 0, dy: by ? by.v : 0, g };
+}
+function snapSketch(w) {
+  const tol = 10 / view2.s;
+  for (const r of plan.rooms) for (const p of r.pts) if (dist(p, w) < tol) return { ...p };
+  for (const s of plan.sketches) for (const p of [s.a, s.b]) if (dist(p, w) < tol) return { ...p };
+  if (sketchStart && !keys2.has('control')) {
+    const dx = w.x - sketchStart.x, dy = w.y - sketchStart.y;
+    if (Math.abs(dy) < Math.abs(dx) * Math.tan(5 * DEG)) return { x: w.x, y: sketchStart.y };
+    if (Math.abs(dx) < Math.abs(dy) * Math.tan(5 * DEG)) return { x: sketchStart.x, y: w.y };
+  }
+  return w;
+}
+function mpos2(e) { const r = pc.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+pc.addEventListener('contextmenu', e => { e.preventDefault(); if (tool2 === 'sketch') sketchStart = null; });
+pc.addEventListener('pointerdown', e => {
+  pc.setPointerCapture(e.pointerId);
+  const m = mpos2(e), w = toW(m); mouse2 = m;
+  if (e.button === 1 || e.button === 2 || keys2.has(' ')) { drag2 = { type: 'pan', sx: m.x, sy: m.y, ox: view2.ox, oy: view2.oy }; return; }
+  if (e.button !== 0) return;
+  if (tool2 === 'erase') { eraseAt(w); return; }
+  if (tool2 === 'sketch') {
+    const p = snapSketch(w);
+    if (!sketchStart) sketchStart = p;
+    else if (dist(sketchStart, p) > 0.02) { pushPlan(); plan.sketches.push({ id: uid(), a: { ...sketchStart }, b: { ...p }, type: 3 }); sketchStart = p; }
+    return;
+  }
+  const h = hit2(w);
+  const snap = JSON.stringify(plan);
+  if (!h) { sel2 = null; drag2 = { type: 'pan', sx: m.x, sy: m.y, ox: view2.ox, oy: view2.oy }; renderPlanPanel(); return; }
+  if (h.kind === 'handle') { drag2 = { type: 'resize', f: plan.furn.find(f => f.id === h.id), snap }; return; }
+  if (h.kind === 'vertex') { const r = roomById(h.id); drag2 = { type: 'vertex', room: r, idx: h.idx, snap, start: w }; sel2 = { kind: 'room', id: r.id }; renderPlanPanel(); return; }
+  sel2 = h; renderPlanPanel();
+  if (h.kind === 'label') { const r = roomById(h.id); drag2 = { type: 'label', room: r, off: { x: r.label.x - w.x, y: r.label.y - w.y }, snap }; return; }
+  if (h.kind === 'furn') { const f = plan.furn.find(x => x.id === h.id); drag2 = { type: 'furn', f, off: { x: f.x - w.x, y: f.y - w.y }, snap }; return; }
+  if (h.kind === 'room') {
+    const r = roomById(h.id), rooms = e.shiftKey ? cluster(r) : [r];
+    const furn = plan.furn.filter(f => insideAny(rooms, f)), sk = plan.sketches.filter(s => insideAny(rooms, s.a) && insideAny(rooms, s.b));
+    drag2 = { type: 'room', rooms, start: w, snap, noSnap: e.ctrlKey,
+      orig: rooms.map(rr => JSON.parse(JSON.stringify({ pts: rr.pts, cam: rr.cam, label: rr.label }))),
+      furn, furnOrig: furn.map(f => ({ x: f.x, y: f.y })), sk, skOrig: sk.map(s => JSON.parse(JSON.stringify({ a: s.a, b: s.b }))) };
   }
 });
-
-// ---------- Loop ----------
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
+pc.addEventListener('pointermove', e => {
+  const m = mpos2(e), w = toW(m); mouse2 = m;
+  const d = drag2; if (!d) return;
+  if (d.type === 'pan') { view2.ox = d.ox + m.x - d.sx; view2.oy = d.oy + m.y - d.sy; return; }
+  d.moved = true;
+  const tol = 10 / view2.s;
+  if (d.type === 'room') {
+    let dx = w.x - d.start.x, dy = w.y - d.start.y; guides2 = [];
+    if (!d.noSnap && !e.ctrlKey) {
+      const mov = d.orig.flatMap(o => o.pts.map(p => ({ x: p.x + dx, y: p.y + dy })));
+      const stat = plan.rooms.filter(r => !d.rooms.includes(r)).flatMap(r => r.pts);
+      const s = snapMove(mov, stat, tol); dx += s.dx; dy += s.dy; guides2 = s.g;
+    }
+    d.rooms.forEach((r, i) => { const o = d.orig[i]; r.pts = o.pts.map(p => ({ x: p.x + dx, y: p.y + dy })); r.cam = { x: o.cam.x + dx, y: o.cam.y + dy }; r.label = { x: o.label.x + dx, y: o.label.y + dy }; });
+    d.furn.forEach((f, i) => { f.x = d.furnOrig[i].x + dx; f.y = d.furnOrig[i].y + dy; });
+    d.sk.forEach((s, i) => { s.a = { x: d.skOrig[i].a.x + dx, y: d.skOrig[i].a.y + dy }; s.b = { x: d.skOrig[i].b.x + dx, y: d.skOrig[i].b.y + dy }; });
+  } else if (d.type === 'vertex') {
+    let p = { ...w }; guides2 = [];
+    if (!e.ctrlKey) {
+      const cands = plan.rooms.flatMap(r => r.pts.filter((q, i) => !(r === d.room && i === d.idx)));
+      const pt = cands.find(q => dist(q, p) < tol);
+      if (pt) p = { x: pt.x, y: pt.y };
+      else {
+        let bx = null, by = null;
+        for (const q of cands) { const ax = Math.abs(q.x - p.x), ay = Math.abs(q.y - p.y); if (ax < tol && (!bx || ax < bx.a)) bx = { a: ax, x: q.x }; if (ay < tol && (!by || ay < by.a)) by = { a: ay, y: q.y }; }
+        if (bx) { p.x = bx.x; guides2.push({ x: bx.x }); } if (by) { p.y = by.y; guides2.push({ y: by.y }); }
+      }
+    }
+    d.room.pts[d.idx] = p;
+  } else if (d.type === 'label') { d.room.label = { x: w.x + d.off.x, y: w.y + d.off.y }; }
+  else if (d.type === 'furn') { d.f.x = w.x + d.off.x; d.f.y = w.y + d.off.y; }
+  else if (d.type === 'resize') { const l = furnLocal(d.f, w); d.f.w = Math.max(.15, 2 * Math.abs(l.x)); d.f.h = Math.max(.15, 2 * Math.abs(l.y)); renderPlanPanel(); }
 });
-renderer.setAnimationLoop(() => { orbit.update(); renderer.render(scene, camera); });
+pc.addEventListener('pointerup', () => {
+  const d = drag2; drag2 = null; guides2 = [];
+  if (!d || d.type === 'pan') return;
+  if (d.moved) {
+    planHist.push(d.snap); planFut = []; saveLocal();
+    if (d.type === 'vertex') {
+      const r = d.room, n = r.pts.length, p = r.pts[d.idx];
+      if (n > 3 && (dist(p, r.pts[(d.idx + 1) % n]) < .03 || dist(p, r.pts[(d.idx - 1 + n) % n]) < .03)) { removeVertex2(r, d.idx); toast('Đã gộp điểm thừa'); }
+    }
+  }
+  renderPlanPanel();
+});
+pc.addEventListener('dblclick', e => {
+  const w = toW(mpos2(e));
+  if (tool2 === 'sketch') { sketchStart = null; return; }
+  const h = hit2(w);
+  if (h && h.kind === 'vertex') { pushPlan(); removeVertex2(roomById(h.id), h.idx); toast('Đã xoá điểm thừa'); renderPlanPanel(); }
+});
+pc.addEventListener('wheel', e => {
+  e.preventDefault(); const m = mpos2(e), w = toW(m);
+  view2.s = clamp(view2.s * Math.pow(1.0015, -e.deltaY), 8, 400);
+  view2.ox = m.x - w.x * view2.s; view2.oy = m.y - w.y * view2.s;
+}, { passive: false });
+
+function eraseAt(w) {
+  const h = hit2(w); if (!h) return;
+  pushPlan();
+  if (!deleteHit(h)) planHist.pop();
+}
+function deleteHit(h) {
+  if (h.kind === 'furn' || h.kind === 'handle') { plan.furn = plan.furn.filter(f => f.id !== h.id); }
+  else if (h.kind === 'sketch') { plan.sketches = plan.sketches.filter(s => s.id !== h.id); }
+  else if (h.kind === 'opening') { roomById(h.id).openings.splice(h.idx, 1); }
+  else if (h.kind === 'room' || h.kind === 'label') { plan.rooms = plan.rooms.filter(r => r.id !== h.id); toast('Đã xoá phòng – sửa ở Roombox rồi xuất lại bằng “Current camera”'); }
+  else if (h.kind === 'vertex') { removeVertex2(roomById(h.id), h.idx); }
+  else return false;
+  sel2 = null; renderPlanPanel(); changed(); return true;
+}
+function rotateSel() {
+  if (!sel2) return toast('Chọn phòng hoặc thiết bị trước khi xoay');
+  pushPlan();
+  const rot = (p, c) => ({ x: c.x - (p.y - c.y), y: c.y + (p.x - c.x) });
+  if (sel2.kind === 'furn') { const f = plan.furn.find(x => x.id === sel2.id); f.rot = (f.rot + 90) % 360; return; }
+  if (sel2.kind === 'sketch') { const s = plan.sketches.find(x => x.id === sel2.id), c = { x: (s.a.x + s.b.x) / 2, y: (s.a.y + s.b.y) / 2 }; s.a = rot(s.a, c); s.b = rot(s.b, c); return; }
+  const r = roomById(sel2.id); if (!r) { planHist.pop(); return; }
+  const rooms = cluster(r), all = rooms.flatMap(x => x.pts);
+  const c = { x: (Math.min(...all.map(p => p.x)) + Math.max(...all.map(p => p.x))) / 2, y: (Math.min(...all.map(p => p.y)) + Math.max(...all.map(p => p.y))) / 2 };
+  const furn = plan.furn.filter(f => insideAny(rooms, f)), sk = plan.sketches.filter(s => insideAny(rooms, s.a) && insideAny(rooms, s.b));
+  rooms.forEach(x => { x.pts = x.pts.map(p => rot(p, c)); x.cam = rot(x.cam, c); x.label = rot(x.label, c); x.rot = (x.rot + 1) % 4; });
+  furn.forEach(f => { const p = rot(f, c); f.x = p.x; f.y = p.y; f.rot = (f.rot + 90) % 360; });
+  sk.forEach(s => { s.a = rot(s.a, c); s.b = rot(s.b, c); });
+}
+function setWallType(t) {
+  if (!sel2) return toast('Chọn 1 đoạn tường hoặc nét sketch trước');
+  if (sel2.kind === 'wall') { pushPlan(); roomById(sel2.id).walls[sel2.edge] = t; }
+  else if (sel2.kind === 'sketch') { pushPlan(); plan.sketches.find(s => s.id === sel2.id).type = t; }
+  else return toast('Phím 1–5 áp dụng cho đoạn tường / nét sketch');
+  renderPlanPanel();
+}
+function undo2() { if (!planHist.length) return toast('Không còn gì để hoàn tác'); planFut.push(JSON.stringify(plan)); plan = JSON.parse(planHist.pop()); sel2 = null; renderPlanPanel(); changed(); }
+function redo2() { if (!planFut.length) return; planHist.push(JSON.stringify(plan)); plan = JSON.parse(planFut.pop()); sel2 = null; renderPlanPanel(); changed(); }
+function fitView() {
+  const pts = plan.rooms.flatMap(r => r.pts); if (!pts.length) return;
+  const x0 = Math.min(...pts.map(p => p.x)), x1 = Math.max(...pts.map(p => p.x)), y0 = Math.min(...pts.map(p => p.y)), y1 = Math.max(...pts.map(p => p.y));
+  const W = pc.clientWidth || 800, H = pc.clientHeight || 600;
+  view2.s = clamp(Math.min((W - 280) / (x1 - x0 + 1), (H - 120) / (y1 - y0 + 1)), 8, 200);
+  view2.ox = W / 2 + 60 - (x0 + x1) / 2 * view2.s; view2.oy = H / 2 - (y0 + y1) / 2 * view2.s;
+}
+function setTool2(t) { tool2 = t; sketchStart = null; document.querySelectorAll('[data-t2]').forEach(b => b.classList.toggle('on', b.dataset.t2 === t)); pc.style.cursor = t === 'erase' ? 'not-allowed' : t === 'sketch' ? 'crosshair' : 'default'; }
+document.querySelectorAll('[data-t2]').forEach(b => b.onclick = () => setTool2(b.dataset.t2));
+const fs = $('#furnSel');
+Object.entries(FURN_DEF).forEach(([k, v]) => fs.insertAdjacentHTML('beforeend', `<option value="${k}">${v[0]}</option>`));
+fs.onchange = () => {
+  const k = fs.value; fs.value = ''; if (!k) return;
+  const c = toW({ x: pc.clientWidth / 2, y: pc.clientHeight / 2 }), [, w, h] = FURN_DEF[k];
+  pushPlan(); const f = { id: uid(), kind: k, x: c.x, y: c.y, w, h, rot: 0 }; plan.furn.push(f);
+  sel2 = { kind: 'furn', id: f.id }; setTool2('select'); renderPlanPanel();
+};
+$('#btnFit').onclick = fitView; $('#btnUndo2').onclick = undo2;
+$('#btnPng').onclick = () => { const prev = sel2; sel2 = null; draw2D(); pc.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'floorplan.png'; a.click(); }); sel2 = prev; };
+
+function renderPlanPanel() {
+  const el = $('#planPanel');
+  const h = sel2;
+  const r = h && h.id ? roomById(h.id) : null;
+  if (h && (h.kind === 'room' || h.kind === 'label') && r) {
+    const area = Math.abs(polyArea2(r.pts)) / 2;
+    el.innerHTML = `<h3>Phòng (${r.camId.toUpperCase()})</h3>
+      <div class="row"><label>Loại phòng</label><select id="rType">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}" ${k === r.type ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      <div class="row"><label>Tên riêng</label><input type="text" id="rName" value="${r.name}" placeholder="${TYPES[r.type]}"></div>
+      <div class="kv"><span>Diện tích</span><span>${area.toFixed(2)} m²</span><span>Số góc</span><span>${r.pts.length}</span><span>Cửa/cửa sổ</span><span>${r.openings.length}</span><span>Cụm liên kết</span><span>${cluster(r).length} phòng</span></div>
+      ${labelBad(r) ? '<p style="color:var(--bad)">⚠ Tên phòng đang đè lên camera/thiết bị – kéo vào khoảng trống.</p>' : ''}
+      <div class="row"><button class="btn" id="rRot">⟳ Xoay 90° (R)</button><button class="btn danger" id="rDel">Xoá phòng</button></div>
+      <hr><p><b>Shift</b>+kéo: di chuyển cả cụm · <b>Ctrl</b>+kéo: di chuyển không hút dính · kéo góc để chỉnh · nhấp đúp góc để xoá điểm thừa.</p>`;
+    $('#rType').onchange = e => { pushPlan(); r.type = e.target.value; renderPlanPanel(); };
+    $('#rName').onchange = e => { pushPlan(); r.name = e.target.value.trim(); };
+    $('#rRot').onclick = () => { rotateSel(); renderPlanPanel(); };
+    $('#rDel').onclick = () => { pushPlan(); deleteHit({ kind: 'room', id: r.id }); };
+    return;
+  }
+  if (h && h.kind === 'wall' && r) {
+    const [a, b] = edgePts(r, h.edge);
+    el.innerHTML = `<h3>Đoạn tường</h3><div class="kv"><span>Dài</span><span>${dist(a, b).toFixed(2)} m</span><span>Loại</span><span>${WALL_NAME[r.walls[h.edge]]}</span></div>
+      <div class="seg">${[1, 2, 3, 4, 5].map(t => `<button class="btn small ${r.walls[h.edge] === t ? 'on' : ''}" data-wt="${t}">${WALL_NAME[t]}</button>`).join('')}</div>
+      <p>Phím <kbd>1</kbd>–<kbd>5</kbd>. Lan can ban công → <b>2 · Thin</b>. Mép ngoài ban công / lối mở → <b>1 · Tường khuyết</b>.</p>`;
+    el.querySelectorAll('[data-wt]').forEach(b2 => b2.onclick = () => setWallType(+b2.dataset.wt));
+    return;
+  }
+  if (h && h.kind === 'sketch') {
+    const s = plan.sketches.find(x => x.id === h.id); if (!s) { sel2 = null; return renderPlanPanel(); }
+    el.innerHTML = `<h3>Nét Sketch</h3><div class="kv"><span>Dài</span><span>${dist(s.a, s.b).toFixed(2)} m</span></div>
+      <div class="seg">${[1, 2, 3, 4, 5].map(t => `<button class="btn small ${s.type === t ? 'on' : ''}" data-wt="${t}">${WALL_NAME[t]}</button>`).join('')}</div>
+      <p>Viền bồn tắm / khay tắm đứng phải chuyển thành <b>tường khuyết</b> (phím <kbd>1</kbd>).</p>`;
+    el.querySelectorAll('[data-wt]').forEach(b2 => b2.onclick = () => setWallType(+b2.dataset.wt));
+    return;
+  }
+  if (h && h.kind === 'opening' && r) {
+    const o = r.openings[h.idx]; if (!o) { sel2 = null; return renderPlanPanel(); }
+    const seg = (key, opts) => `<div class="seg">${opts.map(([v, t]) => `<button class="btn small ${String(o[key]) === v ? 'on' : ''}" data-k="${key}" data-v="${v}">${t}</button>`).join('')}</div>`;
+    el.innerHTML = `<h3>${OPEN_NAME[o.type]}</h3><div class="kv"><span>Rộng</span><span>${(o.u2 - o.u1).toFixed(2)} m</span></div>
+      <div class="row"><label>Loại</label>${seg('type', [['door', 'Cửa đi'], ['window', 'Cửa sổ'], ['missing', 'Tường khuyết']])}</div>
+      ${o.type === 'door' ? `<div class="row"><label>Kiểu</label>${seg('kind', [['swing', 'Cánh mở'], ['sliding', 'Trượt']])}</div>
+      <div class="row"><label>Số cánh</label>${seg('double', [['false', 'Đơn'], ['true', 'Đôi']])}</div>
+      <div class="row"><label>Chiều mở</label>${seg('swing', [['in', 'Vào trong'], ['out', 'Ra ngoài']])}</div>
+      <div class="row"><label>Bản lề</label>${seg('hinge', [['left', 'Trái'], ['right', 'Phải']])}</div>
+      <div class="row"><label>Cửa chính</label>${seg('front', [['false', 'Không'], ['true', 'Có']])}</div>` : ''}
+      <p>⚠ Sửa ở 2D thì nhớ quay lại Roombox chỉnh cho khớp (đồng bộ 2 chiều).</p>
+      <button class="btn danger" id="oDel">Xoá</button>`;
+    el.querySelectorAll('[data-k]').forEach(b2 => b2.onclick = () => { pushPlan(); const k = b2.dataset.k, v = b2.dataset.v; o[k] = v === 'true' ? true : v === 'false' ? false : v; renderPlanPanel(); });
+    $('#oDel').onclick = () => { pushPlan(); deleteHit(h); };
+    return;
+  }
+  if (h && h.kind === 'furn') {
+    const f = plan.furn.find(x => x.id === h.id); if (!f) { sel2 = null; return renderPlanPanel(); }
+    el.innerHTML = `<h3>${FURN_DEF[f.kind][0]}</h3>
+      <div class="row"><label>Rộng (m)</label><input type="number" step="0.05" id="fW" value="${f.w.toFixed(2)}"></div>
+      <div class="row"><label>Sâu (m)</label><input type="number" step="0.05" id="fH" value="${f.h.toFixed(2)}"></div>
+      <div class="row"><button class="btn" id="fRot">⟳ Xoay (R)</button><button class="btn danger" id="fDel">Xoá</button></div>
+      <p>Kéo ô vuông góc dưới phải để co giãn. Đo bồn tắm bằng thước <kbd>R</kbd> ở Roombox trước để nhập kích thước chuẩn.</p>`;
+    $('#fW').onchange = e => { pushPlan(); f.w = Math.max(.1, +e.target.value || f.w); };
+    $('#fH').onchange = e => { pushPlan(); f.h = Math.max(.1, +e.target.value || f.h); };
+    $('#fRot').onclick = rotateSel; $('#fDel').onclick = () => { pushPlan(); deleteHit(h); };
+    return;
+  }
+  el.innerHTML = `<h3>Mặt bằng 2D</h3>
+    <div class="kv"><span>Số phòng</span><span>${plan.rooms.length}</span><span>Thiết bị</span><span>${plan.furn.length}</span><span>Nét sketch</span><span>${plan.sketches.length}</span></div>
+    <hr><h3>Phím tắt</h3>
+    <p><kbd>Shift</kbd>+kéo: di chuyển phòng/cụm phòng<br><kbd>Ctrl</kbd>+kéo: di chuyển rời, không hút dính<br><kbd>V</kbd> chọn · <kbd>R</kbd> xoay 90° · <kbd>E</kbd> tẩy · <kbd>K</kbd> sketch<br><kbd>1</kbd>–<kbd>5</kbd> loại tường · <kbd>Delete</kbd> xoá · <kbd>Ctrl Z</kbd> hoàn tác<br>Lăn chuột: zoom · chuột phải/giữa hoặc Space+kéo: pan · <kbd>F</kbd>: vừa màn hình</p>
+    <hr><h3>Ký hiệu</h3>
+    <p>🟡 Tường vàng / vòng vàng: lệch nhẹ – kéo điểm góc theo đường đứt nét cho thẳng hàng.<br>Tên phòng màu đỏ: đang đè lên camera hoặc thiết bị.</p>`;
+}
+function planKey(e, k) {
+  if (e.ctrlKey && k === 'z') { e.preventDefault(); e.shiftKey ? redo2() : undo2(); return; }
+  if (e.ctrlKey && k === 'y') { e.preventDefault(); redo2(); return; }
+  if (e.ctrlKey) return;
+  switch (k) {
+    case 'v': setTool2('select'); break;
+    case 'e': setTool2('erase'); break;
+    case 'k': setTool2('sketch'); break;
+    case 'r': rotateSel(); renderPlanPanel(); break;
+    case 'f': fitView(); break;
+    case '1': case '2': case '3': case '4': case '5': setWallType(+k); break;
+    case 'delete': case 'backspace': if (sel2) { pushPlan(); if (!deleteHit(sel2)) planHist.pop(); } break;
+    case 'escape': sel2 = null; sketchStart = null; setTool2('select'); renderPlanPanel(); break;
+    case ' ': e.preventDefault(); break;
+  }
+}
+
+/* =====================================================================
+   KIỂM TRA BÀI
+   ===================================================================== */
+function runCheck() {
+  const items = [], add = (ok, t) => items.push([ok, t]);
+  add(cams.every(camOk), 'Roombox: tất cả nhãn camera xanh (' + cams.filter(camOk).length + '/' + cams.length + ')');
+  cams.filter(c => c.gt && c.box.closed).forEach(c => {
+    const g = gtById(c.gt), a = Math.abs(polyArea2(c.box.pts)) / 2, ga = Math.abs(polyArea2(g.pts)) / 2, err = Math.abs(a - ga) / ga * 100;
+    add(err <= 3, `${c.name}: diện tích ${a.toFixed(2)} m² (sai lệch ${err.toFixed(1)}%)`);
+    add(c.box.pts.length === g.pts.length, `${c.name}: số góc ${c.box.pts.length}/${g.pts.length}`);
+    const avgH = c.box.pts.reduce((s, p) => s + p.h, 0) / c.box.pts.length;
+    add(Math.abs(avgH - g.h) <= 0.08, `${c.name}: trần ${avgH.toFixed(2)} m`);
+    const go = gtOpeningCount(g); add(c.box.openings.length === go, `${c.name}: cửa/cửa sổ/tường khuyết ${c.box.openings.length}/${go}`);
+  });
+  const missing = cams.filter(c => !plan.rooms.some(r => r.camId === c.id));
+  add(!missing.length, missing.length ? 'Chưa xuất 2D: ' + missing.map(c => c.name).join(', ') : 'Đã xuất tất cả camera sang 2D');
+  const fronts = []; plan.rooms.forEach(r => r.openings.forEach(o => { if (o.front) fronts.push({ r, o }); }));
+  let frontDown = false;
+  if (fronts.length !== 1) add(false, `Cần đúng 1 cửa chính (đang có ${fronts.length}) – đánh dấu “Cửa chính” khi chọn cửa ở Roombox`);
+  else { const n = inwardNormal(fronts[0].r.pts, fronts[0].o.edge); frontDown = -n.y > 0.7; add(frontDown, 'Cửa chính quay xuống phía dưới bản vẽ'); }
+  plan.rooms.forEach(r => {
+    const c = cams.find(x => x.id === r.camId);
+    if (labelBad(r)) add(false, `${roomName(r)} (${r.camId.toUpperCase()}): tên phòng đè lên camera/thiết bị`);
+    if (c && c.gt) { const g = gtById(c.gt); add(r.type === g.type, `${r.camId.toUpperCase()}: loại phòng “${TYPES[r.type]}”${r.type === g.type ? '' : ' – chưa đúng'}`); }
+    if (c && c.box.openings.length !== r.openings.length) add(false, `${r.camId.toUpperCase()}: số cửa ở 2D (${r.openings.length}) khác Roombox (${c.box.openings.length}) – cần đồng bộ`);
+  });
+  const balc = plan.rooms.find(r => { const c = cams.find(x => x.id === r.camId); return c && c.gt === 'balcony'; });
+  if (balc) add(balc.walls.filter(t => t === 2).length >= 3, 'Ban công: lan can đổi sang tường mỏng Thin (phím 2)');
+  const bath = plan.rooms.find(r => { const c = cams.find(x => x.id === r.camId); return c && c.gt === 'bath'; });
+  if (bath) add(plan.furn.some(f => f.kind === 'bathtub' && pointInPoly(f, bath.pts)), 'Phòng tắm: đã thêm bồn tắm');
+  if (bath) add(plan.furn.some(f => f.kind === 'toilet' && pointInPoly(f, bath.pts)), 'Phòng tắm: đã thêm bồn cầu');
+  if (bath) add(plan.sketches.some(s => s.type === 1 && pointInPoly(s.a, bath.pts)), 'Phòng tắm: viền bồn tắm vẽ bằng Sketch và chuyển thành tường khuyết');
+  // lắp ghép
+  const ref = plan.rooms.find(r => { const c = cams.find(x => x.id === r.camId); return c && c.gt === 'hall'; });
+  if (ref && frontDown && !missing.length) {
+    const rc = cams.find(x => x.id === ref.camId);
+    let worst = 0;
+    plan.rooms.forEach(r => { const c = cams.find(x => x.id === r.camId); if (!c || !c.gt) return; const e = Math.hypot((r.cam.x - ref.cam.x) - (c.pos.x - rc.pos.x), (r.cam.y - ref.cam.y) - (c.pos.y - rc.pos.y)); worst = Math.max(worst, e); });
+    add(worst < 0.2, `Lắp ghép các phòng đúng vị trí (sai lệch lớn nhất ${worst.toFixed(2)} m)`);
+  } else add(false, 'Lắp ghép: cần xuất đủ phòng và xoay cửa chính xuống dưới để chấm');
+  const pass = items.filter(i => i[0]).length;
+  $('#checkBox').innerHTML = `<h2>Kết quả kiểm tra: ${pass}/${items.length} mục đạt</h2>` +
+    items.map(([ok, t]) => `<div class="chk ${ok ? 'ok' : 'bad'}"><b>${ok ? '✓' : '✗'}</b><span>${t}</span></div>`).join('') +
+    '<div style="margin-top:14px;text-align:right"><button class="btn primary" onclick="this.closest(\'.modal\').classList.remove(\'on\')">Đóng</button></div>';
+  $('#checkModal').classList.add('on');
+}
+$('#btnCheck').onclick = runCheck;
+
+/* =====================================================================
+   HƯỚNG DẪN
+   ===================================================================== */
+$('#helpBox').innerHTML = `
+<h2>Floorplan Trainer – luyện dựng mặt bằng từ ảnh 360°</h2>
+<p>Căn hộ mẫu gồm 6 camera (mỗi camera là 1 “ảnh 360°” dựng bằng 3D). Bạn cũng có thể thêm ảnh 360° (equirectangular) của mình ở cột trái. Nút <b>Kiểm tra bài</b> sẽ chấm bài dựa trên số đo thật của căn hộ mẫu.</p>
+<h4>1. Phím tắt tab Roombox</h4>
+<table>
+<tr><td><kbd>Alt</kbd> + Chuột trái</td><td>Chấm góc sàn mới / kéo chỉnh góc lệch / click vào góc để tắt-bật chuẩn 90°. Khi khung đã khép: Alt+click lên cạnh sàn để chèn góc.</td></tr>
+<tr><td><kbd>X</kbd> + Kéo chuột</td><td>Chỉnh mặt phẳng trần (kéo song song các điểm). Kéo riêng điểm/cạnh xanh lá trên cùng để làm trần dốc.</td></tr>
+<tr><td><kbd>Shift</kbd> + click</td><td>Add extrusion – tường đi theo chuột, click để đặt điểm tiếp theo</td></tr>
+<tr><td><kbd>R</kbd> + Chuột trái</td><td>Thước đo (2 điểm) · <kbd>Shift</kbd>+<kbd>R</kbd>+click: xoá toàn bộ thước</td></tr>
+<tr><td><kbd>D</kbd> / <kbd>W</kbd> / <kbd>M</kbd> hoặc <kbd>A</kbd></td><td>Thêm cửa đi (click 2 góc trên khung) / cửa sổ (2 góc chéo) / tường khuyết</td></tr>
+<tr><td><kbd>1</kbd></td><td>Đổi loại ô mở đang chọn: Cửa đi → Cửa sổ → Tường khuyết</td></tr>
+<tr><td><kbd>E</kbd> + Chuột trái</td><td>Xoá góc / cửa / cửa sổ / tường khuyết đang trỏ vào</td></tr>
+<tr><td><kbd>Tab</kbd> · <kbd>S</kbd> · <kbd>Enter</kbd></td><td>Ẩn/hiện danh sách camera · AI Suggests · khép kín khung sàn</td></tr>
+<tr><td><kbd>Ctrl Z</kbd> / <kbd>Ctrl Shift Z</kbd></td><td>Hoàn tác / Làm lại</td></tr>
+<tr><td>Kéo chuột / lăn chuột</td><td>Nhìn quanh / zoom</td></tr>
+</table>
+<h4>2. Phím tắt tab 2D</h4>
+<table>
+<tr><td><kbd>Shift</kbd> + kéo</td><td>Di chuyển phòng hoặc cả cụm phòng đã liên kết (có hút dính)</td></tr>
+<tr><td><kbd>Ctrl</kbd> + kéo</td><td>Di chuyển rời, không tự dính</td></tr>
+<tr><td><kbd>V</kbd> · <kbd>R</kbd> · <kbd>K</kbd></td><td>Chọn · Xoay 90° theo chiều kim đồng hồ · Sketch</td></tr>
+<tr><td><kbd>1</kbd>…<kbd>5</kbd></td><td>Loại tường: 1 khuyết · 2 mỏng (lan can) · 3 thường · 4 dày · 5 rất dày</td></tr>
+<tr><td><kbd>E</kbd> / <kbd>Delete</kbd></td><td>Tẩy / xoá đối tượng đang chọn</td></tr>
+<tr><td>Nhấp đúp vào góc</td><td>Xoá điểm thừa (hoặc kéo chập vào góc kế bên)</td></tr>
+</table>
+<h4>3. Quy trình 7 bước</h4>
+<ol>
+<li><b>Dựng khung sàn:</b> Tab xem tổng quan → chọn camera thoáng → Alt+click lần lượt các góc chân tường theo vòng. Góc khuất: dùng đường gióng. Góc phải màu <b>trắng</b> (sai số ≤ 3°); góc vát thật thì Alt+click để tắt khoá 90°.</li>
+<li><b>Cửa đi / cửa sổ / tường khuyết:</b> D (2 góc trên khung, chọn loại, chiều mở, bản lề; 1,2–2,1 m tự thành cửa đôi), W (2 góc chéo), M/A (lối thông, dùng 5 nút ở panel phải để phủ kín tường).</li>
+<li><b>Trần:</b> giữ X kéo cho khớp trần. Nếu mọi góc trần khớp → góc sàn đã chuẩn. Trần dốc: kéo từng cạnh/điểm xanh lá.</li>
+<li><b>Kiểm tra & xuất:</b> nhãn camera xanh hết → Export to 2D → All cameras separately.</li>
+<li><b>Lắp ráp 2D:</b> chọn phòng trung tâm, R xoay đúng hướng, Shift kéo ghép khít; ưu tiên khớp góc tường, đối chiếu gạch sàn & hướng mở cửa. Tường vàng → kéo nhẹ góc. Phòng sai hẳn → Delete, sửa ở Roombox, xuất lại bằng Current camera.</li>
+<li><b>Thiết bị & ban công:</b> chỉ thêm thiết bị thấy trong ảnh; đo bồn tắm bằng thước R; vẽ viền bồn tắm bằng Sketch rồi phím 1. Ban công: lan can → phím 2 (Thin), loại phòng Balcony.</li>
+<li><b>Trước khi nộp:</b> cửa chính quay xuống dưới, tên phòng ở giữa khoảng trống, đồng bộ 2 chiều Roombox ↔ 2D. Bấm “Kiểm tra bài”.</li>
+</ol>
+<p>💡 Click vào mã đơn hàng (góc trên trái) để bật Dark Mode. Dùng kính lúp ở góc dưới phải Roombox để soi chân tường.</p>
+<div style="text-align:right;margin-top:10px"><button class="btn primary" onclick="this.closest('.modal').classList.remove('on')">Bắt đầu</button></div>`;
+$('#btnHelp').onclick = () => $('#helpModal').classList.add('on');
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('on'); }));
+$('#helpModal').classList.add('on');
+
+/* =====================================================================
+   TAB 3D – mô hình dollhouse dựng từ mặt bằng 2D
+   ===================================================================== */
+const d3Stage = $('#d3Stage');
+const d3r = new THREE.WebGLRenderer({ antialias: true });
+d3r.setPixelRatio(Math.min(devicePixelRatio, 2));
+d3r.shadowMap.enabled = true;
+d3Stage.prepend(d3r.domElement);
+const d3Scene = new THREE.Scene();
+const d3Cam = new THREE.PerspectiveCamera(45, 1, 0.05, 500);
+const d3Orbit = new OrbitControls(d3Cam, d3r.domElement);
+d3Orbit.enableDamping = true; d3Orbit.maxPolarAngle = Math.PI / 2 - 0.02;
+d3Scene.add(new THREE.HemisphereLight(0xffffff, 0x9a9488, 1.1));
+const d3Sun = new THREE.DirectionalLight(0xffffff, 1.6);
+d3Sun.castShadow = true; d3Sun.shadow.mapSize.set(2048, 2048);
+d3Scene.add(d3Sun, d3Sun.target);
+let d3Group = null, d3Center = new THREE.Vector3(), d3Size = 10;
+new ResizeObserver(() => { const W = d3Stage.clientWidth, H = d3Stage.clientHeight; if (!W || !H) return; d3r.setSize(W, H, false); d3r.domElement.style.width = W + 'px'; d3r.domElement.style.height = H + 'px'; d3Cam.aspect = W / H; d3Cam.updateProjectionMatrix(); }).observe(d3Stage);
+
+const FURN_H = { bathtub: .55, toilet: .42, sink: .85, shower: .06, stove: .9, fridge: 1.8, washer: .85, bed: .5, sofa: .8, table: .75 };
+const roomHeight = r => { const c = cams.find(x => x.id === r.camId); const p = c && c.box.pts; return p && p.length ? p.reduce((s, q) => s + q.h, 0) / p.length : 2.6; };
+function buildD3() {
+  if (d3Group) { d3Scene.remove(d3Group); d3Group.traverse(o => { o.geometry && o.geometry.dispose(); }); }
+  const G = d3Group = new THREE.Group();
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xf3f1ec, roughness: .9 });
+  const capMat = new THREE.MeshStandardMaterial({ color: 0x3b3f4a, roughness: .9 });
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0x9fd0ff, transparent: true, opacity: .35, depthWrite: false, side: THREE.DoubleSide });
+  const doorMat = new THREE.MeshStandardMaterial({ color: 0xa0784f, roughness: .7 });
+  const showCeil = $('#d3Ceil').checked;
+  // một đoạn tường dạng hộp nằm dọc theo cạnh a→b, từ u0 đến u1, cao y0→y1
+  const wallBox = (a, b, u0, u1, y0, y1, th, mat = wallMat) => {
+    const L = dist(a, b); if (u1 - u0 < 1e-3 || y1 - y0 < 1e-3) return;
+    const d = { x: (b.x - a.x) / L, y: (b.y - a.y) / L }, um = (u0 + u1) / 2;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(u1 - u0 + (mat === wallMat ? th : 0), y1 - y0, th), mat);
+    m.position.set(a.x + d.x * um, (y0 + y1) / 2, a.y + d.y * um); m.rotation.y = Math.atan2(-d.y, d.x);
+    m.castShadow = m.receiveShadow = true; G.add(m);
+  };
+  const all = [];
+  for (const r of plan.rooms) {
+    const H = roomHeight(r); all.push(...r.pts);
+    const fg = new THREE.ShapeGeometry(new THREE.Shape(r.pts.map(p => new THREE.Vector2(p.x, -p.y)))); fg.rotateX(-Math.PI / 2);
+    const floor = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ color: TYPE_COL[r.type], roughness: .85, side: THREE.DoubleSide }));
+    floor.receiveShadow = true; G.add(floor);
+    if (showCeil) { const cg = fg.clone(); cg.translate(0, H, 0); G.add(new THREE.Mesh(cg, new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide }))); }
+    for (let i = 0; i < r.pts.length; i++) {
+      const t = r.walls[i]; if (t === 1) continue;
+      const [a, b] = edgePts(r, i), L = dist(a, b), th = WALL_W[t], h = t === 2 ? 1.05 : H;
+      const ops = r.openings.filter(o => o.edge === i).map(o => ({ ...o, u1: clamp(o.u1, 0, L), u2: clamp(o.u2, 0, L) })).sort((p, q) => p.u1 - q.u1);
+      let cur = 0;
+      for (const o of ops) {
+        wallBox(a, b, cur, o.u1, 0, h, th);
+        const bot = o.type === 'window' ? (o.bottom ?? .9) : 0;
+        const top = Math.min(h, o.type === 'missing' ? h : (o.top ?? (o.type === 'window' ? 2.1 : 2.1)));
+        wallBox(a, b, o.u1, o.u2, 0, bot, th);
+        wallBox(a, b, o.u1, o.u2, top, h, th);
+        if (o.type === 'window') wallBox(a, b, o.u1, o.u2, bot, top, 0.02, glassMat);
+        if (o.type === 'door') wallBox(a, b, o.u1 + .02, o.u2 - .02, 0, top - .02, 0.03, doorMat);
+        cur = Math.max(cur, o.u2);
+      }
+      wallBox(a, b, cur, L, 0, h, th);
+    }
+    // camera
+    const cm = new THREE.Mesh(new THREE.SphereGeometry(.12, 16, 12), new THREE.MeshStandardMaterial({ color: 0x2f6bff, emissive: 0x1a3a99 }));
+    cm.position.set(r.cam.x, 1.45, r.cam.y); G.add(cm);
+  }
+  for (const s of plan.sketches) if (s.type !== 1) wallBox(s.a, s.b, 0, dist(s.a, s.b), 0, s.type === 2 ? 1.05 : 2.4, WALL_W[s.type]);
+  if ($('#d3Furn').checked) for (const f of plan.furn) {
+    const h = FURN_H[f.kind] || .7;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(f.w, h, f.h), new THREE.MeshStandardMaterial({ color: f.kind === 'bed' || f.kind === 'sofa' ? 0x7d8db0 : f.kind === 'table' ? 0x8a6a4a : 0xfafafa, roughness: .6 }));
+    m.position.set(f.x, h / 2, f.y); m.rotation.y = -f.rot * DEG; m.castShadow = m.receiveShadow = true; G.add(m);
+  }
+  // nền
+  if (all.length) {
+    const x0 = Math.min(...all.map(p => p.x)), x1 = Math.max(...all.map(p => p.x)), y0 = Math.min(...all.map(p => p.y)), y1 = Math.max(...all.map(p => p.y));
+    d3Center.set((x0 + x1) / 2, 0, (y0 + y1) / 2); d3Size = Math.max(x1 - x0, y1 - y0, 4);
+  }
+  const base = new THREE.Mesh(new THREE.PlaneGeometry(d3Size * 4, d3Size * 4), new THREE.MeshStandardMaterial({ color: document.body.classList.contains('dark') ? 0x22252c : 0xe6e8ec }));
+  base.rotation.x = -Math.PI / 2; base.position.set(d3Center.x, -0.01, d3Center.z); base.receiveShadow = true; G.add(base);
+  d3Sun.position.set(d3Center.x + d3Size, d3Size * 1.5, d3Center.z + d3Size * .6); d3Sun.target.position.copy(d3Center);
+  Object.assign(d3Sun.shadow.camera, { left: -d3Size, right: d3Size, top: d3Size, bottom: -d3Size, far: d3Size * 5 }); d3Sun.shadow.camera.updateProjectionMatrix();
+  d3Scene.background = new THREE.Color(document.body.classList.contains('dark') ? 0x16181d : 0xf3f4f7);
+  d3Scene.add(G);
+  $('#d3Hint').textContent = plan.rooms.length ? 'Chuột trái: xoay · chuột phải: kéo · lăn chuột: zoom · mô hình dựng từ mặt bằng 2D' : 'Chưa có phòng – dựng khung ở Roombox rồi bấm “Export to 2D”';
+}
+function d3View(top) {
+  d3Orbit.target.copy(d3Center);
+  if (top) d3Cam.position.set(d3Center.x, d3Size * 1.9, d3Center.z + 0.01);
+  else d3Cam.position.set(d3Center.x + d3Size * .7, d3Size * 1.0, d3Center.z + d3Size * 1.1);
+  d3Orbit.update();
+}
+let d3First = true;
+$('#d3Reset').onclick = () => d3View(false);
+$('#d3Top').onclick = () => d3View(true);
+$('#d3Ceil').onchange = buildD3; $('#d3Furn').onchange = buildD3;
+
+/* =====================================================================
+   CHUNG: tab, theme, bàn phím, vòng lặp
+   ===================================================================== */
+let activeTab = 'rb';
+function setTab(t) {
+  activeTab = t;
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $('#viewRb').classList.toggle('on', t === 'rb'); $('#viewPlan').classList.toggle('on', t === 'plan'); $('#viewD3').classList.toggle('on', t === 'd3');
+  rb.keys.clear(); keys2.clear();
+  if (t === 'plan') renderPlanPanel();
+  if (t === 'd3') { buildD3(); if (d3First) { d3View(false); d3First = false; } }
+}
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+$('#order').onclick = () => { document.body.classList.toggle('dark'); readTheme(); };
+
+addEventListener('keydown', e => {
+  if (e.key === 'Alt') e.preventDefault();
+  if (isTyping(e)) return;
+  if (document.querySelector('.modal.on')) { if (e.key === 'Escape') document.querySelectorAll('.modal').forEach(m => m.classList.remove('on')); return; }
+  const k = e.key.toLowerCase();
+  if (activeTab === 'rb') {
+    rb.keys.add(k); rb.mod = { alt: e.altKey, shift: e.shiftKey, ctrl: e.ctrlKey };
+    if (!e.repeat || k === 'tab') rbKey(e, k);
+  } else if (activeTab === 'plan') {
+    keys2.add(k === 'control' ? 'control' : k);
+    if (!e.repeat) planKey(e, k);
+  }
+});
+addEventListener('keyup', e => {
+  if (e.key === 'Alt') e.preventDefault();
+  const k = e.key.toLowerCase(); rb.keys.delete(k); keys2.delete(k);
+  rb.mod = { alt: e.altKey, shift: e.shiftKey, ctrl: e.ctrlKey };
+});
+addEventListener('blur', () => { rb.keys.clear(); keys2.clear(); rb.mod = { alt: false, shift: false, ctrl: false }; });
+
+function hint2() {
+  const t = { select: 'Click chọn · Shift+kéo phòng: di chuyển cụm · Ctrl+kéo: rời · R xoay · 1–5 loại tường', erase: 'Tẩy: click vào thiết bị / nét sketch / cửa / phòng để xoá', sketch: 'Sketch: click từng điểm · chuột phải / Esc / nhấp đúp để kết thúc · sau đó chọn nét và nhấn 1' }[tool2];
+  $('#planHint').textContent = t;
+}
+function loop() {
+  if (activeTab === 'rb') rbFrame();
+  else if (activeTab === 'plan') { draw2D(); hint2(); }
+  else { d3Orbit.update(); d3r.render(d3Scene, d3Cam); }
+  requestAnimationFrame(loop);
+}
+// khôi phục bài làm đã tự lưu (ảnh 360° không lưu được, cần gán lại)
+try { const saved = localStorage.getItem(LS_KEY); if (saved) restore(JSON.parse(saved)); } catch (e) { console.warn('Không khôi phục được bài làm:', e); }
+changed();
+loop();
 </script>
 </body>
 </html>
