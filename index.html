@@ -751,6 +751,7 @@ function createOpening(type, h1, h2) {
   const o = { wall: h1.wall, u1, u2, type, bottom: 0, top: null, double: false, kind: 'swing', swing: 'in', hinge: 'left', front: false };
   if (type === 'door') { o.top = (h1.v + h2.v) / 2; o.double = (u2 - u1) >= 1.2 && (u2 - u1) <= 2.1; }
   if (type === 'window') { o.bottom = Math.min(h1.v, h2.v); o.top = Math.max(h1.v, h2.v); }
+  if (type === 'missing') { o.bottom = Math.min(h1.v, h2.v); o.top = Math.max(h1.v, h2.v); }
   commit(); b.openings.push(o); rb.sel = b.openings.length - 1;
   toast(`Đã thêm ${OPEN_NAME[type]}${o.double ? ' (tự bật cửa đôi)' : ''}`);
 }
@@ -758,7 +759,7 @@ function setOpeningType(o, t) {
   o.type = t;
   if (t === 'door') { o.bottom = 0; if (o.top == null) o.top = 2.1; o.double = (o.u2 - o.u1) >= 1.2 && (o.u2 - o.u1) <= 2.1; }
   if (t === 'window') { if (o.bottom < 0.3) o.bottom = 0.9; if (o.top == null || o.top <= o.bottom) o.top = o.bottom + 1.2; }
-  if (t === 'missing') { o.bottom = 0; o.top = null; }
+  if (t === 'missing') { if (o.bottom == null) o.bottom = 0; if (o.top == null || o.top <= o.bottom) o.top = null; }
 }
 function rayPick3D(ray) {
   const b = box(), f = floorHit(ray), w = b.closed ? rayWalls(ray, b) : null;
@@ -1029,8 +1030,10 @@ function buildOverlay() {
       const tmp = { wall: rb.pending.wall, u1: Math.min(rb.pending.u, w2.u), u2: Math.max(rb.pending.u, w2.u), bottom: 0, top: null };
       if (rb.mode === 'door') tmp.top = (rb.pending.v + w2.v) / 2;
       if (rb.mode === 'window') { tmp.bottom = Math.min(rb.pending.v, w2.v); tmp.top = Math.max(rb.pending.v, w2.v); }
+      if (rb.mode === 'missing') { tmp.bottom = Math.min(rb.pending.v, w2.v); tmp.top = Math.max(rb.pending.v, w2.v); }
       const r = openingRect(b, tmp); for (let j = 0; j < 4; j++) seg(r[j], r[(j + 1) % 4], COL[rb.mode]);
       if (rb.mode === 'door') quad(r, COL.doorFill);
+      if (rb.mode === 'missing') quad(r, COL.missFill);
     }
   }
   // thước đo

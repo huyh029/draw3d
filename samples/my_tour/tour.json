@@ -1,0 +1,9 @@
+{
+  "name": "Tour của tôi",
+  "cameraHeight": 1.25,
+  "panos": [
+    { "file": "panos/01.jpg", "name": "Wohnzimmer" },
+    { "file": "panos/02.jpg", "name": "Balkon" },
+    { "file": "panos/03.jpg", "name": "Küche" }
+  ]
+}
